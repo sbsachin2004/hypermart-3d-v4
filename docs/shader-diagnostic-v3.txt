@@ -1,0 +1,9 @@
+Shader 0x8b31 1 
+Shader 0x8b30 1 
+Link: 1
+Standalone EGL/GLES shader compilation successful (not a browser test).
+exterior GL error 0x0
+entrance GL error 0x0
+aisle GL error 0x0
+checkout GL error 0x0
+third-person GL error 0x0

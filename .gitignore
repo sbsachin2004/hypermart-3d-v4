@@ -1,0 +1,7 @@
+data/
+node_modules/
+raw_assets/
+.env
+.env.local
+!.env.example
+*.png

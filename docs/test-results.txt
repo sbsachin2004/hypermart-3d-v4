@@ -1,0 +1,74 @@
+
+> marketwalk-3d@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: catalogue contains 64 products in 16 sections and serves web assets
+ok 1 - catalogue contains 64 products in 16 sections and serves web assets
+  ---
+  duration_ms: 85.620083
+  type: 'test'
+  ...
+# Subtest: register, reject duplicates, login and reject bad passwords
+ok 2 - register, reject duplicates, login and reject bad passwords
+  ---
+  duration_ms: 206.229829
+  type: 'test'
+  ...
+# Subtest: quote ignores client price and computes delivery and MRP savings
+ok 3 - quote ignores client price and computes delivery and MRP savings
+  ---
+  duration_ms: 9.801926
+  type: 'test'
+  ...
+# Subtest: authenticated COD checkout, inventory decrement and idempotency
+ok 4 - authenticated COD checkout, inventory decrement and idempotency
+  ---
+  duration_ms: 9.304526
+  type: 'test'
+  ...
+# Subtest: delivery validation and online payment fail closed
+ok 5 - delivery validation and online payment fail closed
+  ---
+  duration_ms: 5.002521
+  type: 'test'
+  ...
+# Subtest: admin access, price editing, cancel and restore inventory once
+ok 6 - admin access, price editing, cancel and restore inventory once
+  ---
+  duration_ms: 15.487746
+  type: 'test'
+  ...
+# Subtest: wishlist and sign-out
+ok 7 - wishlist and sign-out
+  ---
+  duration_ms: 5.579952
+  type: 'test'
+  ...
+# Subtest: world collision rejects shelves and walls; accepts walkways
+ok 8 - world collision rejects shelves and walls; accepts walkways
+  ---
+  duration_ms: 1.128622
+  type: 'test'
+  ...
+# Subtest: all 64 catalogue products have collision-free walking routes
+ok 9 - all 64 catalogue products have collision-free walking routes
+  ---
+  duration_ms: 34.771664
+  type: 'test'
+  ...
+# Subtest: checkout path and camera direction
+ok 10 - checkout path and camera direction
+  ---
+  duration_ms: 0.598442
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 463.349915

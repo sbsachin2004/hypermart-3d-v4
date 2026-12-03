@@ -1,0 +1,7 @@
+Deprecation warning: Canvas.toDataURLSync() has been renamed to Canvas.toURLSync() (see also Canvas.toDataURL() which is now synchronous) and will stop working in a future release.
+static vertices 748194 glass 432
+exterior [ [ 'static', 748194 ], [ 'dynamic', 42408 ], [ 'glass', 504 ] ]
+entrance [ [ 'static', 748194 ], [ 'dynamic', 42408 ], [ 'glass', 504 ] ]
+aisle [ [ 'static', 748194 ], [ 'dynamic', 49752 ], [ 'glass', 504 ] ]
+checkout [ [ 'static', 748194 ], [ 'dynamic', 48864 ], [ 'glass', 504 ] ]
+third-person [ [ 'static', 748194 ], [ 'dynamic', 51720 ], [ 'glass', 504 ] ]

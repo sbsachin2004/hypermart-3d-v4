@@ -1,0 +1,152 @@
+
+> marketwalk-3d@3.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: catalogue contains 64 products in 16 sections and serves web assets
+ok 1 - catalogue contains 64 products in 16 sections and serves web assets
+  ---
+  duration_ms: 181.351429
+  type: 'test'
+  ...
+# Subtest: register, reject duplicates, login and reject bad passwords
+ok 2 - register, reject duplicates, login and reject bad passwords
+  ---
+  duration_ms: 320.249981
+  type: 'test'
+  ...
+# Subtest: quote ignores client price and computes delivery and MRP savings
+ok 3 - quote ignores client price and computes delivery and MRP savings
+  ---
+  duration_ms: 10.941127
+  type: 'test'
+  ...
+# Subtest: authenticated COD checkout, inventory decrement and idempotency
+ok 4 - authenticated COD checkout, inventory decrement and idempotency
+  ---
+  duration_ms: 8.199611
+  type: 'test'
+  ...
+# Subtest: delivery validation and online payment fail closed
+ok 5 - delivery validation and online payment fail closed
+  ---
+  duration_ms: 11.257921
+  type: 'test'
+  ...
+# Subtest: admin access, price editing, cancel and restore inventory once
+ok 6 - admin access, price editing, cancel and restore inventory once
+  ---
+  duration_ms: 16.352577
+  type: 'test'
+  ...
+# Subtest: wishlist and sign-out
+ok 7 - wishlist and sign-out
+  ---
+  duration_ms: 13.454912
+  type: 'test'
+  ...
+# Subtest: two independent browser-presence IDs share positions without exposing account details
+ok 8 - two independent browser-presence IDs share positions without exposing account details
+  ---
+  duration_ms: 11.024482
+  type: 'test'
+  ...
+# Subtest: server enforces trolley collection, held boundary and designated return transitions
+ok 9 - server enforces trolley collection, held boundary and designated return transitions
+  ---
+  duration_ms: 10.569149
+  type: 'test'
+  ...
+# Subtest: outside spawn is walkable, only central portal connects to interior, all product routes start outside
+ok 10 - outside spawn is walkable, only central portal connects to interior, all product routes start outside
+  ---
+  duration_ms: 138.230724
+  type: 'test'
+  ...
+# Subtest: manual scan state prevents duplicate concurrent scanning and overcounting
+ok 11 - manual scan state prevents duplicate concurrent scanning and overcounting
+  ---
+  duration_ms: 0.373651
+  type: 'test'
+  ...
+# Subtest: six ordered graphics presets and backward compatible settings
+ok 12 - six ordered graphics presets and backward compatible settings
+  ---
+  duration_ms: 0.133401
+  type: 'test'
+  ...
+# Subtest: first-person trolley basket and handle mathematical framing at default FOV
+ok 13 - first-person trolley basket and handle mathematical framing at default FOV
+  ---
+  duration_ms: 0.627692
+  type: 'test'
+  ...
+# Subtest: trolley cannot exit with any camera yaw, pitch or movement direction
+ok 14 - trolley cannot exit with any camera yaw, pitch or movement direction
+  ---
+  duration_ms: 2.162166
+  type: 'test'
+  ...
+# Subtest: held trolley path cannot cross boundary; return and checkout routes remain available
+ok 15 - held trolley path cannot cross boundary; return and checkout routes remain available
+  ---
+  duration_ms: 62.076288
+  type: 'test'
+  ...
+# Subtest: presence validation denies exterior carts, off-station collection and unauthorized release
+ok 16 - presence validation denies exterior carts, off-station collection and unauthorized release
+  ---
+  duration_ms: 0.33974
+  type: 'test'
+  ...
+# Subtest: manual checkout hides the blur overlay and preserves live scene; resolution lock exists
+ok 17 - manual checkout hides the blur overlay and preserves live scene; resolution lock exists
+  ---
+  duration_ms: 0.454993
+  type: 'test'
+  ...
+# Subtest: all new car types, street geometry and glass have finite vertices and valid triangle strides
+ok 18 - all new car types, street geometry and glass have finite vertices and valid triangle strides
+  ---
+  duration_ms: 505.512151
+  type: 'test'
+  ...
+# Subtest: 64 product geometries are finite with original artwork indices
+ok 19 - 64 product geometries are finite with original artwork indices
+  ---
+  duration_ms: 43.828873
+  type: 'test'
+  ...
+# Subtest: automatic movement can traverse all 64 held-trolley routes without bypassing collisions
+ok 20 - automatic movement can traverse all 64 held-trolley routes without bypassing collisions
+  ---
+  duration_ms: 31.311259
+  type: 'test'
+  ...
+# Subtest: world collision rejects shelves and walls; accepts walkways
+ok 21 - world collision rejects shelves and walls; accepts walkways
+  ---
+  duration_ms: 1.989637
+  type: 'test'
+  ...
+# Subtest: all 64 catalogue products have collision-free walking routes
+ok 22 - all 64 catalogue products have collision-free walking routes
+  ---
+  duration_ms: 102.433325
+  type: 'test'
+  ...
+# Subtest: checkout path and camera direction
+ok 23 - checkout path and camera direction
+  ---
+  duration_ms: 0.762896
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 770.797215

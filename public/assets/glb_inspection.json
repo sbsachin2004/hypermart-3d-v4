@@ -1,0 +1,1728 @@
+{
+  "models/all_purpose_cleaner.glb": {
+    "bytes": 173556,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 2796,
+    "bounds": {
+      "min": [
+        -0.07557834888009778,
+        0.0000850961878313683,
+        -0.05870740872573661
+      ],
+      "max": [
+        0.0812577253034567,
+        0.31981679797172546,
+        0.05870741617631721
+      ]
+    },
+    "nodes": [
+      "all_purpose_cleaner"
+    ],
+    "materials": [
+      "all_purpose_cleaner"
+    ],
+    "skins": 0
+  },
+  "models/anthurium_botany_01.glb": {
+    "bytes": 863244,
+    "animations": [],
+    "meshCount": 6,
+    "verts": 41917,
+    "bounds": {
+      "min": [
+        -1.420017488197797,
+        -0.01031047304285354,
+        -1.1460171784410567
+      ],
+      "max": [
+        1.3760720306164589,
+        0.48931681842667646,
+        0.6517410278320312
+      ]
+    },
+    "nodes": [
+      "anthurium_botany_01_a",
+      "anthurium_botany_01_b",
+      "anthurium_botany_04_d",
+      "anthurium_botany_01_c",
+      "anthurium_botany_05_e",
+      "anthurium_botany_06_f"
+    ],
+    "materials": [
+      "anthurium_botany_01"
+    ],
+    "skins": 0
+  },
+  "models/bananas.glb": {
+    "bytes": 585780,
+    "animations": [],
+    "meshCount": 5,
+    "verts": 25224,
+    "bounds": {
+      "min": [
+        -0.24548346256269876,
+        -0.03804094393991968,
+        -0.11384433507919312
+      ],
+      "max": [
+        0.35452982967814195,
+        0.1407294576361134,
+        0.13021002057939768
+      ]
+    },
+    "nodes": [
+      "bananas_bunch",
+      "bananas_c",
+      "bananas_d",
+      "bananas_a",
+      "bananas_b"
+    ],
+    "materials": [
+      "Material.008"
+    ],
+    "skins": 0
+  },
+  "models/bleach_bottle.glb": {
+    "bytes": 168252,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 2563,
+    "bounds": {
+      "min": [
+        -0.04419945398479801,
+        0,
+        -0.03060477446872372
+      ],
+      "max": [
+        0.04419939810544353,
+        0.2937394976615906,
+        0.03060477446872372
+      ]
+    },
+    "nodes": [
+      "bleach_bottle"
+    ],
+    "materials": [
+      "bleach_bottle"
+    ],
+    "skins": 0
+  },
+  "models/calathea_orbifolia_01.glb": {
+    "bytes": 383764,
+    "animations": [],
+    "meshCount": 5,
+    "verts": 9620,
+    "bounds": {
+      "min": [
+        -1.2937181890010834,
+        -0.008441878572671063,
+        -0.3155188301283308
+      ],
+      "max": [
+        1.1977890807616047,
+        0.4158840599438235,
+        0.8780942037701607
+      ]
+    },
+    "nodes": [
+      "calathea_orbifolia_01_a",
+      "calathea_orbifolia_01_b",
+      "calathea_orbifolia_01_c",
+      "calathea_orbifolia_01_d",
+      "calathea_orbifolia_01_e"
+    ],
+    "materials": [
+      "calathea_orbifolia_01"
+    ],
+    "skins": 0
+  },
+  "models/cardboard_box_01.glb": {
+    "bytes": 449020,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 8757,
+    "bounds": {
+      "min": [
+        -0.192506273427772,
+        -0.006752893114019387,
+        -0.22508370876312256
+      ],
+      "max": [
+        0.19451855603771157,
+        0.3350405839919338,
+        0.2907867133617401
+      ]
+    },
+    "nodes": [
+      "cardboard_box_01"
+    ],
+    "materials": [
+      "cardboard_box_01"
+    ],
+    "skins": 0
+  },
+  "models/croissant.glb": {
+    "bytes": 469876,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 1031,
+    "bounds": {
+      "min": [
+        -0.1020834669470787,
+        -0.001033437917437454,
+        -0.032305693572321326
+      ],
+      "max": [
+        0.09791653603315353,
+        0.06096186315590521,
+        0.043215411102333456
+      ]
+    },
+    "nodes": [
+      "croissant"
+    ],
+    "materials": [
+      "croissant"
+    ],
+    "skins": 0
+  },
+  "models/fern_02.glb": {
+    "bytes": 250800,
+    "animations": [],
+    "meshCount": 4,
+    "verts": 4337,
+    "bounds": {
+      "min": [
+        -0.5281425714492798,
+        -0.03053378533628462,
+        -0.42187637643263354
+      ],
+      "max": [
+        1.4443871974945068,
+        0.39720793660786624,
+        1.3021531403064728
+      ]
+    },
+    "nodes": [
+      "fern_02_b",
+      "fern_02_c",
+      "fern_02_a",
+      "fern_02_d"
+    ],
+    "materials": [
+      "fern_02"
+    ],
+    "skins": 0
+  },
+  "models/fire_alarm.glb": {
+    "bytes": 351916,
+    "animations": [],
+    "meshCount": 2,
+    "verts": 2995,
+    "bounds": {
+      "min": [
+        -0.04972494097492076,
+        -0.07742370665073395,
+        0.0003595749475425701
+      ],
+      "max": [
+        0.04972495587608195,
+        0.06621883809566498,
+        0.026732253227346518
+      ]
+    },
+    "nodes": [
+      "fire_alarm",
+      "fire_alarm_lever"
+    ],
+    "materials": [
+      "fire_alarm"
+    ],
+    "skins": 0
+  },
+  "models/food_apple_01.glb": {
+    "bytes": 283112,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 4019,
+    "bounds": {
+      "min": [
+        -0.04838135838508606,
+        -0.000022390158622952183,
+        -0.045819015160501304
+      ],
+      "max": [
+        0.04917982220649719,
+        0.08536709005580059,
+        0.05008671890229017
+      ]
+    },
+    "nodes": [
+      "food_apple_01"
+    ],
+    "materials": [
+      "food_apple_01"
+    ],
+    "skins": 0
+  },
+  "models/hamburger_buns.glb": {
+    "bytes": 543132,
+    "animations": [],
+    "meshCount": 3,
+    "verts": 6038,
+    "bounds": {
+      "min": [
+        -0.19894458914024024,
+        -0.0001192995892285581,
+        -0.04904375970363617
+      ],
+      "max": [
+        0.19828224182128906,
+        0.0632759267255826,
+        0.0647527277469635
+      ]
+    },
+    "nodes": [
+      "hamburger_buns_01",
+      "hamburger_buns_02",
+      "hamburger_buns_03"
+    ],
+    "materials": [
+      "hamburger_buns"
+    ],
+    "skins": 0
+  },
+  "models/hanging_industrial_lamp.glb": {
+    "bytes": 734500,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 8971,
+    "bounds": {
+      "min": [
+        -0.2748381565572523,
+        -1.3400129079818726,
+        -0.274838365173509
+      ],
+      "max": [
+        0.27483827576654185,
+        0.015337205491960049,
+        0.27483806715028514
+      ]
+    },
+    "nodes": [
+      "hanging_industrial_lamp"
+    ],
+    "materials": [
+      "hanging_industrial_lamp",
+      "hanging_industrial_lamp_glass"
+    ],
+    "skins": 0
+  },
+  "models/island_tree_01.glb": {
+    "bytes": 2657180,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 146474,
+    "bounds": {
+      "min": [
+        -2.344345848226941,
+        -0.01643257960677147,
+        -2.5835671765637067
+      ],
+      "max": [
+        2.4106040402893187,
+        5.0071187019348145,
+        2.2339337212872175
+      ]
+    },
+    "nodes": [
+      "island_tree_01_LOD0"
+    ],
+    "materials": [
+      "island_tree_01",
+      "island_tree_01_leaves",
+      "island_tree_01_branches"
+    ],
+    "skins": 0
+  },
+  "models/korean_fire_extinguisher_01.glb": {
+    "bytes": 995824,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 6875,
+    "bounds": {
+      "min": [
+        -0.1399602455099941,
+        -3.978568940965488e-8,
+        -0.12322860954464751
+      ],
+      "max": [
+        0.1399602604111553,
+        0.6592506766319275,
+        0.24419094620407897
+      ]
+    },
+    "nodes": [
+      "korean_fire_extinguisher_01"
+    ],
+    "materials": [
+      "korean_fire_extinguisher_01_body",
+      "korean_fire_extinguisher_01_glass",
+      "korean_fire_extinguisher_01_paper"
+    ],
+    "skins": 0
+  },
+  "models/long_life_food.glb": {
+    "bytes": 452012,
+    "animations": [],
+    "meshCount": 4,
+    "verts": 4074,
+    "bounds": {
+      "min": [
+        -0.28564057499170303,
+        -0.0016512051224708557,
+        -0.056780774185257364
+      ],
+      "max": [
+        0.23812205662487188,
+        0.2359233796596527,
+        0.056780770459967066
+      ]
+    },
+    "nodes": [
+      "long_life_food_milk",
+      "long_life_food_tomatoes",
+      "long_life_food_beans",
+      "long_life_food_sardines"
+    ],
+    "materials": [
+      "long_life_food"
+    ],
+    "skins": 0
+  },
+  "models/metal_trash_can.glb": {
+    "bytes": 1163512,
+    "animations": [],
+    "meshCount": 8,
+    "verts": 9282,
+    "bounds": {
+      "min": [
+        -0.9526874299281479,
+        0.00006173570000100881,
+        -0.27814497413328354
+      ],
+      "max": [
+        0.8253237358181068,
+        0.9062314629554749,
+        0.2781448179275685
+      ]
+    },
+    "nodes": [
+      "metal_trash_can_handle_left",
+      "metal_trash_can_lid",
+      "metal_trash_can",
+      "metal_trash_can_handle_right",
+      "metal_trash_can_rust",
+      "metal_trash_can_rust_handle_left",
+      "metal_trash_can_rust_handle_right",
+      "metal_trash_can_rust_lid"
+    ],
+    "materials": [
+      "metal_trash_can",
+      "metal_trash_can_rust"
+    ],
+    "skins": 0
+  },
+  "models/modern_ceiling_lamp_01.glb": {
+    "bytes": 208624,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 3538,
+    "bounds": {
+      "min": [
+        -0.21581105222710611,
+        0.22109216451644897,
+        -0.2143365748763943
+      ],
+      "max": [
+        0.21586755743035319,
+        1.1726436614990234,
+        0.217342034781065
+      ]
+    },
+    "nodes": [
+      "modern_ceiling_lamp_01"
+    ],
+    "materials": [
+      "modern_ceiling_lamp_01_glass",
+      "modern_ceiling_globe"
+    ],
+    "skins": 0
+  },
+  "models/security_camera_01.glb": {
+    "bytes": 355704,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 9544,
+    "bounds": {
+      "min": [
+        -0.08472265134463978,
+        -0.024842997262146393,
+        -0.3034769296646118
+      ],
+      "max": [
+        0.08480734954486562,
+        0.2612272623869442,
+        0.2501949071884155
+      ]
+    },
+    "nodes": [
+      "security_camera_01"
+    ],
+    "materials": [
+      "security_camera_01",
+      "security_camera_01_glass"
+    ],
+    "skins": 0
+  },
+  "models/standing_chalkboard_01.glb": {
+    "bytes": 383588,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 2684,
+    "bounds": {
+      "min": [
+        -0.44615567700544073,
+        -1.5056824054227036e-7,
+        -0.37934198743928893
+      ],
+      "max": [
+        0.4733468987194605,
+        1.5090322494506836,
+        0.3793420470439337
+      ]
+    },
+    "nodes": [
+      "standing_chalkboard_01"
+    ],
+    "materials": [
+      "standing_chalkboard_01_frame",
+      "standing_chalkboard_01_board"
+    ],
+    "skins": 0
+  },
+  "models/strawberry_chocolate_cake.glb": {
+    "bytes": 924496,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 15608,
+    "bounds": {
+      "min": [
+        -0.12367956340312958,
+        -0.000003241389713984355,
+        -0.12727522514616108
+      ],
+      "max": [
+        0.12058109790086746,
+        0.07920051624311687,
+        0.11298983953748798
+      ]
+    },
+    "nodes": [
+      "strawberry_chocolate_cake"
+    ],
+    "materials": [
+      "strawberry_chocolate_cake"
+    ],
+    "skins": 0
+  },
+  "models/street_lamp_01.glb": {
+    "bytes": 480540,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 17664,
+    "bounds": {
+      "min": [
+        -0.352244520564284,
+        0,
+        -0.19325017217489515
+      ],
+      "max": [
+        0.352244520564284,
+        3.8705554008483887,
+        0.19325018707605635
+      ]
+    },
+    "nodes": [
+      "street_lamp_01"
+    ],
+    "materials": [
+      "street_lamp_01",
+      "street_lamp_01_glass"
+    ],
+    "skins": 0
+  },
+  "models/water_manhole_cover.glb": {
+    "bytes": 519232,
+    "animations": [],
+    "meshCount": 2,
+    "verts": 5141,
+    "bounds": {
+      "min": [
+        -0.3453802466392517,
+        -0.02876259019763159,
+        -0.3453802466392517
+      ],
+      "max": [
+        0.3453802466392517,
+        0.03885383049039092,
+        0.3453802466392517
+      ]
+    },
+    "nodes": [
+      "water_manhole_cover_frame",
+      "water_manhole_cover"
+    ],
+    "materials": [
+      "water_manhole_cover"
+    ],
+    "skins": 0
+  },
+  "models/WetFloorSign_01.glb": {
+    "bytes": 160880,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 254,
+    "bounds": {
+      "min": [
+        -0.1500227315371213,
+        0.002168611390516162,
+        -0.1932785594882135
+      ],
+      "max": [
+        0.15002270173479892,
+        0.6317126154899597,
+        0.16526968125716493
+      ]
+    },
+    "nodes": [
+      "WetFloorSign_01"
+    ],
+    "materials": [
+      "WetFloorSign_01"
+    ],
+    "skins": 0
+  },
+  "models/wine_bottles_01.glb": {
+    "bytes": 977440,
+    "animations": [],
+    "meshCount": 4,
+    "verts": 16091,
+    "bounds": {
+      "min": [
+        -0.03602194048540016,
+        -5.820766091346741e-10,
+        -0.04026377440375859
+      ],
+      "max": [
+        0.6402941080808324,
+        0.3313671946525574,
+        0.04028599576038892
+      ]
+    },
+    "nodes": [
+      "wine_bottles_01_bordeaux",
+      "wine_bottles_01_alsace",
+      "wine_bottles_01_burgundy",
+      "wine_bottles_01_champagne"
+    ],
+    "materials": [
+      "wine_bottles_01_glass_orange",
+      "wine_bottles_01_seal_cork",
+      "wine_bottles_01_wine_red",
+      "wine_bottles_01_ftero_vinea_02",
+      "wine_bottles_01_wine_clear",
+      "wine_bottles_01_clearwater",
+      "wine_bottles_01_wine_light_red",
+      "wine_bottles_01_intertwine",
+      "wine_bottles_01_ftero_vinea_01"
+    ],
+    "skins": 0
+  },
+  "models/wooden_crate_01.glb": {
+    "bytes": 460456,
+    "animations": [],
+    "meshCount": 3,
+    "verts": 4686,
+    "bounds": {
+      "min": [
+        -0.4126364588737488,
+        -0.007930922703193038,
+        -0.19616405073002266
+      ],
+      "max": [
+        0.4126364588737488,
+        0.34169999915583144,
+        0.21283010473032546
+      ]
+    },
+    "nodes": [
+      "wooden_crate_01_lid",
+      "wooden_crate_01",
+      "wooden_crate_01_latch"
+    ],
+    "materials": [
+      "wooden_crate_01"
+    ],
+    "skins": 0
+  },
+  "models/commercial_refrigerator.glb": {
+    "bytes": 3086988,
+    "animations": [
+      "unnamed"
+    ],
+    "meshCount": 6,
+    "verts": 116820,
+    "bounds": {
+      "min": [
+        -0.4600828102915078,
+        -5.960464477539063e-8,
+        -0.4603756959959226
+      ],
+      "max": [
+        0.3943058661310463,
+        2.1840403079986572,
+        0.48384208250809624
+      ]
+    },
+    "nodes": [
+      "FridgeCase",
+      "FridgeDoor",
+      "FridgeDoorInner",
+      "FridgeGlass",
+      "FridgeInterior",
+      "ChampagneBottles"
+    ],
+    "materials": [
+      "FridgeCase",
+      "FridgeInterior",
+      "FridgeGlass",
+      "ChampagneGlass",
+      "ChampagneFoil",
+      "ChampagneLabel"
+    ],
+    "skins": 0
+  },
+  "models/water_bottle.glb": {
+    "bytes": 135524,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 2549,
+    "bounds": {
+      "min": [
+        -0.05444956390755539,
+        -0.13022033870220184,
+        -0.05444956390755539
+      ],
+      "max": [
+        0.05444956390755539,
+        0.13022033870220184,
+        0.05444956390755539
+      ]
+    },
+    "nodes": [
+      "WaterBottle"
+    ],
+    "materials": [
+      "BottleMat"
+    ],
+    "skins": 0
+  },
+  "models/avocado.glb": {
+    "bytes": 35852,
+    "animations": [],
+    "meshCount": 1,
+    "verts": 406,
+    "bounds": {
+      "min": [
+        -0.02128134199669507,
+        -0.000047738551074871793,
+        -0.01380974295643631
+      ],
+      "max": [
+        0.02128134199669507,
+        0.0628480613231659,
+        0.013809742025113736
+      ]
+    },
+    "nodes": [
+      "Avocado"
+    ],
+    "materials": [
+      "2256_Avocado_d"
+    ],
+    "skins": 0
+  },
+  "vehicles/car_concept.glb": {
+    "bytes": 3532684,
+    "animations": [],
+    "meshCount": 97,
+    "verts": 162766,
+    "bounds": {
+      "min": [
+        -1.2714135208765978,
+        -0.00024612235556553674,
+        -1.9402775690957728
+      ],
+      "max": [
+        1.2709209933627008,
+        1.1486407670950138,
+        2.417178955813965
+      ]
+    },
+    "nodes": [
+      "BodyUnderside",
+      "BodyWindshield",
+      "BodyWindshieldGasket",
+      "BodyWindshieldWipers",
+      "BodyWindshieldWipersBase",
+      "Engine",
+      "InteriorCage",
+      "InteriorDashMid",
+      "InteriorDashSides",
+      "InteriorFloor",
+      "InteriorFloormats",
+      "InteriorMid",
+      "InteriorPedalAccel",
+      "InteriorPedalAccelArm",
+      "InteriorPedalBrake",
+      "InteriorPedalBrakeArm",
+      "InteriorPillar",
+      "InteriorSeatsColor1",
+      "InteriorSeatsColor2",
+      "InteriorSeatsFrame1",
+      "InteriorSeatsFrame2",
+      "InteriorSteeringBase",
+      "InteriorSteeringCylinder",
+      "InteriorSteeringEmblem",
+      "InteriorSteeringWheel04",
+      "InteriorSteeringWheel01",
+      "InteriorSteeringWheel02",
+      "InteriorSteeringWheel03",
+      "InteriorSteeringDash",
+      "InteriorSteeringDashColumn",
+      "InteriorSteeringHandleL",
+      "InteriorSteeringHandleR",
+      "License Plate",
+      "BodyRoofPanel",
+      "BodyRearPanelsColor1",
+      "InteriorRearHatch",
+      "InteriorRearPanels",
+      "BodyWindowsRearSides",
+      "BodyTurnsignalsRear",
+      "BodyTaillightsPanels"
+    ],
+    "materials": [
+      "Mechanical",
+      "Glass",
+      "Interior 1",
+      "Floormat",
+      "Hardware",
+      "Interior 3 Carmine",
+      "Interior 2",
+      "Dashboard",
+      "License",
+      "Paint 2 Carmine",
+      "Paint 1 Carmine",
+      "Signallight",
+      "Brakelight",
+      "Headlight",
+      "Mirror",
+      "Brake",
+      "Disc",
+      "Tireside",
+      "Tiretread",
+      "Rim2"
+    ],
+    "skins": 0
+  },
+  "vehicles/ferrari.glb": {
+    "bytes": 5289336,
+    "animations": [],
+    "meshCount": 51,
+    "verts": 337834,
+    "bounds": {
+      "min": [
+        -1.128579370411736,
+        -4.645823101223634e-7,
+        -2.2667927446775593
+      ],
+      "max": [
+        1.1286145335757658,
+        1.2358754440407873,
+        2.2667982831596873
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "main",
+      "trim",
+      "lights_red",
+      "plastic_gray",
+      "metal",
+      "lights",
+      "leds",
+      "leather",
+      "interior_light",
+      "grills",
+      "glass",
+      "chrome",
+      "carpet",
+      "carbon_fibre_trim",
+      "carbon fibre",
+      "brakes",
+      "interior_dark",
+      "body",
+      "blue",
+      "wipers",
+      "yellow_trim",
+      "wheel_rr",
+      "wheel",
+      "tire",
+      "rim_rr",
+      "centre",
+      "brake",
+      "nuts",
+      "wheel_rl",
+      "tire",
+      "brake",
+      "centre",
+      "wheel",
+      "rim_rl",
+      "nuts",
+      "wheel_fl",
+      "rim_fl",
+      "brake",
+      "centre"
+    ],
+    "materials": [
+      "Leather_red",
+      "Taillight_Glass",
+      "plastic_gray",
+      "metal_gray",
+      "Projector_Glass",
+      "Turn_Signal_LED",
+      "Leather",
+      "Interior_dark",
+      "Tires",
+      "Glass_Gray",
+      "metal_chrome",
+      "Carpet",
+      "Interior_light",
+      "Body_Color",
+      "_0098_DodgerBlue",
+      "Ferrari_Yellow"
+    ],
+    "skins": 0
+  },
+  "vehicles/delivery_truck.glb": {
+    "bytes": 83704,
+    "animations": [
+      "Wheels"
+    ],
+    "meshCount": 2,
+    "verts": 3995,
+    "bounds": {
+      "min": [
+        -1.3960206128394055,
+        0.0014840926966523948,
+        -2.4309100625082145
+      ],
+      "max": [
+        1.3960206128394055,
+        2.5843786133370825,
+        2.4379998533490985
+      ]
+    },
+    "nodes": [
+      "Wheels",
+      "Node",
+      "Wheels.001",
+      "Node.001",
+      "Cesium_Milk_Truck",
+      "Yup2Zup"
+    ],
+    "materials": [
+      "wheels",
+      "glass",
+      "window_trim"
+    ],
+    "skins": 0
+  },
+  "vehicles/kenney_motorcycle.glb": {
+    "bytes": 36652,
+    "animations": [],
+    "meshCount": 4,
+    "verts": 1786,
+    "bounds": {
+      "min": [
+        -0.5450209839047142,
+        -1.1920928966180355e-8,
+        -1.1175277319983439
+      ],
+      "max": [
+        0.5450210111438087,
+        1.2660302341044147,
+        1.3175008353946125
+      ]
+    },
+    "nodes": [
+      "motorcycle",
+      "wheel-back",
+      "wheel-front",
+      "body",
+      "fork"
+    ],
+    "materials": [
+      "colormap"
+    ],
+    "skins": 0
+  },
+  "characters/business-man.glb": {
+    "bytes": 289768,
+    "animations": [
+      "idle",
+      "run",
+      "walk",
+      "sit"
+    ],
+    "meshCount": 4,
+    "verts": 13335,
+    "bounds": {
+      "min": [
+        -95.85723768711907,
+        -95.85599253182106,
+        -72.08252624481032
+      ],
+      "max": [
+        95.85723768711907,
+        95.85848255544923,
+        71.8890918169684
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "CharacterArmature",
+      "Root",
+      "Body",
+      "Hips",
+      "Abdomen",
+      "Torso",
+      "Chest",
+      "Neck",
+      "Head",
+      "Shoulder.L",
+      "UpperArm.L",
+      "LowerArm.L",
+      "Wrist.L",
+      "Index1.L",
+      "Index2.L",
+      "Index3.L",
+      "Index4.L",
+      "Middle1.L",
+      "Middle2.L",
+      "Middle3.L",
+      "Middle4.L",
+      "Ring1.L",
+      "Ring2.L",
+      "Ring3.L",
+      "Ring4.L",
+      "Pinky1.L",
+      "Pinky2.L",
+      "Pinky3.L",
+      "Pinky4.L",
+      "Thumb1.L",
+      "Thumb2.L",
+      "Thumb3.L",
+      "Shoulder.R",
+      "UpperArm.R",
+      "LowerArm.R",
+      "Wrist.R",
+      "Index1.R",
+      "Index2.R",
+      "Index3.R"
+    ],
+    "materials": [
+      "Suit",
+      "Black",
+      "White",
+      "Tie",
+      "Skin",
+      "Hair",
+      "Eyebrows",
+      "Eye"
+    ],
+    "skins": 4
+  },
+  "characters/casual-man.glb": {
+    "bytes": 271940,
+    "animations": [
+      "idle",
+      "run",
+      "walk",
+      "sit"
+    ],
+    "meshCount": 4,
+    "verts": 11660,
+    "bounds": {
+      "min": [
+        -94.72670953543742,
+        -94.7253838686436,
+        -92.48174420396971
+      ],
+      "max": [
+        94.72670953543742,
+        94.72803415889749,
+        92.36932582615887
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "CharacterArmature",
+      "Root",
+      "Body",
+      "Hips",
+      "Abdomen",
+      "Torso",
+      "Chest",
+      "Neck",
+      "Head",
+      "Shoulder.L",
+      "UpperArm.L",
+      "LowerArm.L",
+      "Wrist.L",
+      "Index1.L",
+      "Index2.L",
+      "Index3.L",
+      "Index4.L",
+      "Middle1.L",
+      "Middle2.L",
+      "Middle3.L",
+      "Middle4.L",
+      "Ring1.L",
+      "Ring2.L",
+      "Ring3.L",
+      "Ring4.L",
+      "Pinky1.L",
+      "Pinky2.L",
+      "Pinky3.L",
+      "Pinky4.L",
+      "Thumb1.L",
+      "Thumb2.L",
+      "Thumb3.L",
+      "Shoulder.R",
+      "UpperArm.R",
+      "LowerArm.R",
+      "Wrist.R",
+      "Index1.R",
+      "Index2.R",
+      "Index3.R"
+    ],
+    "materials": [
+      "White",
+      "Red_Dark",
+      "LightBrown",
+      "Skin",
+      "Skin_Darker",
+      "Eyebrows",
+      "Eye",
+      "Hair",
+      "LightBlue"
+    ],
+    "skins": 4
+  },
+  "characters/casual-woman.glb": {
+    "bytes": 282004,
+    "animations": [
+      "idle",
+      "run",
+      "walk",
+      "sit"
+    ],
+    "meshCount": 4,
+    "verts": 12968,
+    "bounds": {
+      "min": [
+        -89.63083114446474,
+        -89.62315354457198,
+        -89.70761304427711
+      ],
+      "max": [
+        89.63083114446474,
+        89.63850891558972,
+        89.55404243364218
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "CharacterArmature",
+      "Root",
+      "Body",
+      "Hips",
+      "Abdomen",
+      "Torso",
+      "Chest",
+      "Neck",
+      "Head",
+      "Shoulder.L",
+      "UpperArm.L",
+      "LowerArm.L",
+      "Wrist.L",
+      "Index1.L",
+      "Index2.L",
+      "Index3.L",
+      "Index4.L",
+      "Middle1.L",
+      "Middle2.L",
+      "Middle3.L",
+      "Middle4.L",
+      "Ring1.L",
+      "Ring2.L",
+      "Ring3.L",
+      "Ring4.L",
+      "Pinky1.L",
+      "Pinky2.L",
+      "Pinky3.L",
+      "Pinky4.L",
+      "Thumb1.L",
+      "Thumb2.L",
+      "Thumb3.L",
+      "Shoulder.R",
+      "UpperArm.R",
+      "LowerArm.R",
+      "Wrist.R",
+      "Index1.R",
+      "Index2.R",
+      "Index3.R"
+    ],
+    "materials": [
+      "White",
+      "Skin",
+      "Grey",
+      "Hair_Blond",
+      "Hair_Brown",
+      "Brown",
+      "Orange"
+    ],
+    "skins": 4
+  },
+  "characters/formal-woman.glb": {
+    "bytes": 275096,
+    "animations": [
+      "idle",
+      "run",
+      "walk",
+      "sit"
+    ],
+    "meshCount": 4,
+    "verts": 12296,
+    "bounds": {
+      "min": [
+        -90.63772505020466,
+        -90.6386882890246,
+        -90.36855738573955
+      ],
+      "max": [
+        90.63772505020466,
+        90.6367664362101,
+        90.24301532391357
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "CharacterArmature",
+      "Root",
+      "Body",
+      "Hips",
+      "Abdomen",
+      "Torso",
+      "Chest",
+      "Neck",
+      "Head",
+      "Shoulder.L",
+      "UpperArm.L",
+      "LowerArm.L",
+      "Wrist.L",
+      "Index1.L",
+      "Index2.L",
+      "Index3.L",
+      "Index4.L",
+      "Middle1.L",
+      "Middle2.L",
+      "Middle3.L",
+      "Middle4.L",
+      "Ring1.L",
+      "Ring2.L",
+      "Ring3.L",
+      "Ring4.L",
+      "Pinky1.L",
+      "Pinky2.L",
+      "Pinky3.L",
+      "Pinky4.L",
+      "Thumb1.L",
+      "Thumb2.L",
+      "Thumb3.L",
+      "Shoulder.R",
+      "UpperArm.R",
+      "LowerArm.R",
+      "Wrist.R",
+      "Index1.R",
+      "Index2.R",
+      "Index3.R"
+    ],
+    "materials": [
+      "Skin",
+      "Red",
+      "Brown",
+      "LimeGreen",
+      "Gold"
+    ],
+    "skins": 4
+  },
+  "characters/hoodie.glb": {
+    "bytes": 286964,
+    "animations": [
+      "idle",
+      "run",
+      "walk",
+      "sit"
+    ],
+    "meshCount": 4,
+    "verts": 12518,
+    "bounds": {
+      "min": [
+        -93.56474393825879,
+        -93.56083690089207,
+        -70.35569895088551
+      ],
+      "max": [
+        93.56474393826355,
+        93.56865040701148,
+        70.17273586706641
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "CharacterArmature",
+      "Root",
+      "Body",
+      "Hips",
+      "Abdomen",
+      "Torso",
+      "Chest",
+      "Neck",
+      "Head",
+      "Shoulder.L",
+      "UpperArm.L",
+      "LowerArm.L",
+      "Wrist.L",
+      "Index1.L",
+      "Index2.L",
+      "Index3.L",
+      "Index4.L",
+      "Middle1.L",
+      "Middle2.L",
+      "Middle3.L",
+      "Middle4.L",
+      "Ring1.L",
+      "Ring2.L",
+      "Ring3.L",
+      "Ring4.L",
+      "Pinky1.L",
+      "Pinky2.L",
+      "Pinky3.L",
+      "Pinky4.L",
+      "Thumb1.L",
+      "Thumb2.L",
+      "Thumb3.L",
+      "Shoulder.R",
+      "UpperArm.R",
+      "LowerArm.R",
+      "Wrist.R",
+      "Index1.R",
+      "Index2.R",
+      "Index3.R"
+    ],
+    "materials": [
+      "White",
+      "Purple",
+      "Skin",
+      "LightBlue",
+      "Eyebrows",
+      "Eye",
+      "Hair"
+    ],
+    "skins": 4
+  },
+  "characters/Michelle.glb": {
+    "bytes": 1157932,
+    "animations": [
+      "SambaDance",
+      "TPose"
+    ],
+    "meshCount": 1,
+    "verts": 16340,
+    "bounds": {
+      "min": [
+        -0.008746299435231005,
+        -0.0023255073213107147,
+        -0.009999999749652268
+      ],
+      "max": [
+        0.008746299435231005,
+        0.0023255075428321365,
+        0.009999999660895773
+      ]
+    },
+    "nodes": [
+      "mixamorig:HeadTop_End",
+      "mixamorig:Head",
+      "mixamorig:Neck",
+      "mixamorig:LeftHandThumb4",
+      "mixamorig:LeftHandThumb3",
+      "mixamorig:LeftHandThumb2",
+      "mixamorig:LeftHandThumb1",
+      "mixamorig:LeftHandIndex4",
+      "mixamorig:LeftHandIndex3",
+      "mixamorig:LeftHandIndex2",
+      "mixamorig:LeftHandIndex1",
+      "mixamorig:LeftHandMiddle4",
+      "mixamorig:LeftHandMiddle3",
+      "mixamorig:LeftHandMiddle2",
+      "mixamorig:LeftHandMiddle1",
+      "mixamorig:LeftHandRing4",
+      "mixamorig:LeftHandRing3",
+      "mixamorig:LeftHandRing2",
+      "mixamorig:LeftHandRing1",
+      "mixamorig:LeftHandPinky4",
+      "mixamorig:LeftHandPinky3",
+      "mixamorig:LeftHandPinky2",
+      "mixamorig:LeftHandPinky1",
+      "mixamorig:LeftHand",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftShoulder",
+      "mixamorig:RightHandThumb4",
+      "mixamorig:RightHandThumb3",
+      "mixamorig:RightHandThumb2",
+      "mixamorig:RightHandThumb1",
+      "mixamorig:RightHandIndex4",
+      "mixamorig:RightHandIndex3",
+      "mixamorig:RightHandIndex2",
+      "mixamorig:RightHandIndex1",
+      "mixamorig:RightHandMiddle4",
+      "mixamorig:RightHandMiddle3",
+      "mixamorig:RightHandMiddle2",
+      "mixamorig:RightHandMiddle1",
+      "mixamorig:RightHandRing4"
+    ],
+    "materials": [
+      "Ch03_Body"
+    ],
+    "skins": 1
+  },
+  "characters/readyplayer.me.glb": {
+    "bytes": 682648,
+    "animations": [],
+    "meshCount": 10,
+    "verts": 9596,
+    "bounds": {
+      "min": [
+        -1,
+        -1,
+        -1
+      ],
+      "max": [
+        1,
+        1,
+        1
+      ]
+    },
+    "nodes": [
+      "HeadTop_End",
+      "LeftEye",
+      "RightEye",
+      "Head",
+      "Neck",
+      "LeftHandThumb4",
+      "LeftHandThumb3",
+      "LeftHandThumb2",
+      "LeftHandThumb1",
+      "LeftHandIndex4",
+      "LeftHandIndex3",
+      "LeftHandIndex2",
+      "LeftHandIndex1",
+      "LeftHandMiddle4",
+      "LeftHandMiddle3",
+      "LeftHandMiddle2",
+      "LeftHandMiddle1",
+      "LeftHandRing4",
+      "LeftHandRing3",
+      "LeftHandRing2",
+      "LeftHandRing1",
+      "LeftHandPinky4",
+      "LeftHandPinky3",
+      "LeftHandPinky2",
+      "LeftHandPinky1",
+      "LeftHand",
+      "LeftForeArm",
+      "LeftArm",
+      "LeftShoulder",
+      "RightHandThumb4",
+      "RightHandThumb3",
+      "RightHandThumb2",
+      "RightHandThumb1",
+      "RightHandIndex4",
+      "RightHandIndex3",
+      "RightHandIndex2",
+      "RightHandIndex1",
+      "RightHandMiddle4",
+      "RightHandMiddle3",
+      "RightHandMiddle2"
+    ],
+    "materials": [
+      "Wolf3D_Eye",
+      "Wolf3D_Skin",
+      "Wolf3D_Teeth",
+      "Wolf3D_Beard",
+      "Wolf3D_Headwear",
+      "Wolf3D_Body",
+      "Wolf3D_Outfit_Bottom",
+      "Wolf3D_Outfit_Footwear",
+      "Wolf3D_Outfit_Top"
+    ],
+    "skins": 10
+  },
+  "characters/Soldier.glb": {
+    "bytes": 735844,
+    "animations": [
+      "Idle",
+      "Run",
+      "TPose",
+      "Walk"
+    ],
+    "meshCount": 2,
+    "verts": 7434,
+    "bounds": {
+      "min": [
+        -0.009999999776482582,
+        -0.009999999311383073,
+        -0.004763634117910703
+      ],
+      "max": [
+        0.009999999776482582,
+        0.009999999497333042,
+        0.0047636339149023516
+      ]
+    },
+    "nodes": [
+      "Character",
+      "vanguard_Mesh",
+      "vanguard_visor",
+      "mixamorig:Hips",
+      "mixamorig:Spine",
+      "mixamorig:Spine1",
+      "mixamorig:Spine2",
+      "mixamorig:Neck",
+      "mixamorig:Head",
+      "mixamorig:LeftShoulder",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftHand",
+      "mixamorig:LeftHandThumb1",
+      "mixamorig:LeftHandThumb2",
+      "mixamorig:LeftHandThumb3",
+      "mixamorig:LeftHandIndex1",
+      "mixamorig:LeftHandIndex2",
+      "mixamorig:LeftHandIndex3",
+      "mixamorig:LeftHandMiddle1",
+      "mixamorig:LeftHandMiddle2",
+      "mixamorig:LeftHandMiddle3",
+      "mixamorig:LeftHandRing1",
+      "mixamorig:LeftHandRing2",
+      "mixamorig:LeftHandRing3",
+      "mixamorig:LeftHandPinky1",
+      "mixamorig:LeftHandPinky2",
+      "mixamorig:LeftHandPinky3",
+      "mixamorig:RightShoulder",
+      "mixamorig:RightArm",
+      "mixamorig:RightForeArm",
+      "mixamorig:RightHand",
+      "mixamorig:RightHandThumb1",
+      "mixamorig:RightHandThumb2",
+      "mixamorig:RightHandThumb3",
+      "mixamorig:RightHandIndex1",
+      "mixamorig:RightHandIndex2",
+      "mixamorig:RightHandIndex3",
+      "mixamorig:RightHandMiddle1",
+      "mixamorig:RightHandMiddle2"
+    ],
+    "materials": [
+      "Vanguard_VisorMat"
+    ],
+    "skins": 2
+  },
+  "characters/worker-man.glb": {
+    "bytes": 267120,
+    "animations": [
+      "idle",
+      "run",
+      "walk",
+      "sit"
+    ],
+    "meshCount": 4,
+    "verts": 10534,
+    "bounds": {
+      "min": [
+        -94.8334049432528,
+        -94.82992331772209,
+        -78.1460786304271
+      ],
+      "max": [
+        94.8334049432528,
+        94.83688518674592,
+        77.97145666145282
+      ]
+    },
+    "nodes": [
+      "RootNode",
+      "CharacterArmature",
+      "Root",
+      "Body",
+      "Hips",
+      "Abdomen",
+      "Torso",
+      "Chest",
+      "Neck",
+      "Head",
+      "Shoulder.L",
+      "UpperArm.L",
+      "LowerArm.L",
+      "Wrist.L",
+      "Index1.L",
+      "Index2.L",
+      "Index3.L",
+      "Index4.L",
+      "Middle1.L",
+      "Middle2.L",
+      "Middle3.L",
+      "Middle4.L",
+      "Ring1.L",
+      "Ring2.L",
+      "Ring3.L",
+      "Ring4.L",
+      "Pinky1.L",
+      "Pinky2.L",
+      "Pinky3.L",
+      "Pinky4.L",
+      "Thumb1.L",
+      "Thumb2.L",
+      "Thumb3.L",
+      "Shoulder.R",
+      "UpperArm.R",
+      "LowerArm.R",
+      "Wrist.R",
+      "Index1.R",
+      "Index2.R",
+      "Index3.R"
+    ],
+    "materials": [
+      "Black",
+      "Grey",
+      "Brown2",
+      "Brown",
+      "Worker_Yellow",
+      "Worker_Vest",
+      "LightBrown",
+      "Skin",
+      "Eyebrows",
+      "Eye",
+      "Moustache"
+    ],
+    "skins": 4
+  },
+  "characters/Xbot.glb": {
+    "bytes": 969472,
+    "animations": [
+      "agree",
+      "headShake",
+      "idle",
+      "run",
+      "sad_pose",
+      "sneak_pose",
+      "walk"
+    ],
+    "meshCount": 2,
+    "verts": 28374,
+    "bounds": {
+      "min": [
+        -0.009999999776482582,
+        -0.009999999776482582,
+        -0.0017725149907471189
+      ],
+      "max": [
+        0.009999999776482582,
+        0.009999999776482582,
+        0.0017725149907471189
+      ]
+    },
+    "nodes": [
+      "mixamorig:HeadTop_End",
+      "mixamorig:LeftEye",
+      "mixamorig:RightEye",
+      "mixamorig:Head",
+      "mixamorig:Neck",
+      "mixamorig:LeftHandThumb4",
+      "mixamorig:LeftHandThumb3",
+      "mixamorig:LeftHandThumb2",
+      "mixamorig:LeftHandThumb1",
+      "mixamorig:LeftHandIndex4",
+      "mixamorig:LeftHandIndex3",
+      "mixamorig:LeftHandIndex2",
+      "mixamorig:LeftHandIndex1",
+      "mixamorig:LeftHandMiddle4",
+      "mixamorig:LeftHandMiddle3",
+      "mixamorig:LeftHandMiddle2",
+      "mixamorig:LeftHandMiddle1",
+      "mixamorig:LeftHandRing4",
+      "mixamorig:LeftHandRing3",
+      "mixamorig:LeftHandRing2",
+      "mixamorig:LeftHandRing1",
+      "mixamorig:LeftHandPinky4",
+      "mixamorig:LeftHandPinky3",
+      "mixamorig:LeftHandPinky2",
+      "mixamorig:LeftHandPinky1",
+      "mixamorig:LeftHand",
+      "mixamorig:LeftForeArm",
+      "mixamorig:LeftArm",
+      "mixamorig:LeftShoulder",
+      "mixamorig:RightHandPinky4",
+      "mixamorig:RightHandPinky3",
+      "mixamorig:RightHandPinky2",
+      "mixamorig:RightHandPinky1",
+      "mixamorig:RightHandRing4",
+      "mixamorig:RightHandRing3",
+      "mixamorig:RightHandRing2",
+      "mixamorig:RightHandRing1",
+      "mixamorig:RightHandMiddle4",
+      "mixamorig:RightHandMiddle3",
+      "mixamorig:RightHandMiddle2"
+    ],
+    "materials": [
+      "Beta_Joints_MAT",
+      "asdf1:Beta_HighLimbsGeoSG2"
+    ],
+    "skins": 2
+  }
+}

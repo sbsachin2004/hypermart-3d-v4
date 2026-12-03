@@ -1,0 +1,39 @@
+﻿
+> marketwalk-3d@4.0.0 test
+> node --test tests/*.test.mjs
+
+✔ catalogue contains 64 products in 16 sections and serves web assets (853.8103ms)
+✔ register, reject duplicates, login and reject bad passwords (495.0515ms)
+✔ quote ignores client price and computes delivery and MRP savings (15.7784ms)
+✔ authenticated COD checkout, inventory decrement and idempotency (21.1179ms)
+✔ delivery validation and online payment fail closed (5.744ms)
+✔ admin access, price editing, cancel and restore inventory once (29.8917ms)
+✔ wishlist and sign-out (20.0505ms)
+✔ two independent browser-presence IDs share positions without exposing account details (11.2705ms)
+✔ server enforces trolley collection, held boundary and designated return transitions (22.5053ms)
+✔ outside spawn is walkable, only central portal connects to interior, all product routes start outside (399.4127ms)
+✔ manual scan state prevents duplicate concurrent scanning and overcounting (0.7421ms)
+✔ six ordered graphics presets and backward compatible settings (0.3995ms)
+✔ first-person trolley basket and handle mathematical framing at default FOV (1.0585ms)
+✔ trolley cannot exit with any camera yaw, pitch or movement direction (10.6468ms)
+✔ held trolley path cannot cross boundary; return and checkout routes remain available (209.8815ms)
+✔ presence validation denies exterior carts, off-station collection and unauthorized release (5.7186ms)
+✔ manual checkout hides the blur overlay and preserves live scene; resolution lock exists (6.2066ms)
+✔ all new car types, street geometry and glass have finite vertices and valid triangle strides (703.1118ms)
+✔ 64 product geometries are finite with original artwork indices (6.5674ms)
+✔ automatic movement can traverse all 64 held-trolley routes without bypassing collisions (104.5835ms)
+✔ V4 professional GLB vehicles, characters, fixtures, HDRIs, PBR textures, and audio exist on disk (776.549ms)
+✔ all 64 catalog products map to 11 UV-mapped packaging templates or real produce models (2.257ms)
+✔ server serves Three.js vendor modules, GLB assets, ads, and fails closed on unconfigured Razorpay (267.5616ms)
+✔ Razorpay HMAC-SHA256 verification validates genuine signatures and rejects tampering (38.0938ms)
+✔ world collision rejects shelves and walls; accepts walkways (5.3377ms)
+✔ all 64 catalogue products have collision-free walking routes (323.4707ms)
+✔ checkout path and camera direction (4.68ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2851.8297

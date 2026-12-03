@@ -1,0 +1,23 @@
+{
+  "passed": [
+    "World initialized and all GLB/HDRI/PBR assets streamed",
+    "Live 2-browser multiplayer presence synchronization verified",
+    "Trolley collected at designated station",
+    "Trolley exit restriction held across all movement directions in live browser",
+    "Added 3 products via search & product inspector",
+    "Checkout HUD verified crystal sharp (overlay hidden, backdropFilter=none)",
+    "Completed end-to-end manual scan + assisted scan + order placement",
+    "Returned trolley at designated station"
+  ],
+  "failed": [],
+  "benchmarks": {
+    "performance": 14,
+    "balanced": 12,
+    "high": 11,
+    "ultra": 11,
+    "extreme": 10,
+    "cinematic": 11
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

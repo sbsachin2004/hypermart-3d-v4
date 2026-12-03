@@ -1,0 +1,1 @@
+Chromium page.goto(http://127.0.0.1:3199): net::ERR_BLOCKED_BY_ADMINISTRATOR; actual browser visual and interaction tests not executed.
