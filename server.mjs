@@ -3,10 +3,11 @@ import { validatePresence } from './public/zones.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { randomUUID, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { products, sections } from './catalog.mjs';
+import { products, sections, mallProducts, mallSections } from './catalog.mjs';
 import { razorpayConfigured, createRazorpayOrder, verifyRazorpaySignature } from './lib/payments.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -14,6 +15,7 @@ const dataPath = process.env.DATA_FILE || path.join(root, 'data', 'store.json');
 
 const initial = () => ({
   products: structuredClone(products),
+  mallProducts: structuredClone(mallProducts),
   users: [],
   sessions: {},
   orders: [],
@@ -27,8 +29,10 @@ const initial = () => ({
 });
 
 const db = fs.existsSync(dataPath) ? JSON.parse(fs.readFileSync(dataPath, 'utf8')) : initial();
+db.mallProducts ??= structuredClone(mallProducts);
 db.preferences ??= {};
 db.advertisements ??= initial().advertisements;
+const catalogPool = () => [...db.products, ...(db.mallProducts || [])];
 
 const save = () => {
   fs.mkdirSync(path.dirname(dataPath), { recursive: true });
@@ -96,7 +100,7 @@ function authenticatePassword(password, salt, hash) {
   return timingSafeEqual(calculated, Buffer.from(hash, 'hex'));
 }
 
-export function quote(items, fulfillment, allProducts = db.products) {
+export function quote(items, fulfillment, allProducts = catalogPool()) {
   if (!Array.isArray(items) || !items.length || items.length > 100) fail(400, 'Your trolley is empty or invalid');
   if (!['delivery', 'pickup'].includes(fulfillment)) fail(400, 'Invalid fulfillment');
   const seen = new Set();
@@ -173,11 +177,12 @@ async function handle(req, res) {
       const b = await body(req);
       const now = Date.now();
       for (const [id, v] of presence) if (now - v.seen > 30 * 60 * 1000) presence.delete(id);
-      if (typeof b.id !== 'string' || !/^[-0-9a-f]{36}$/.test(b.id) || ![b.x, b.z, b.yaw].every(Number.isFinite) || Math.abs(b.x) > 24 || b.z < -18 || b.z > 50 || Math.abs(b.yaw) > 1e6) {
+      if (typeof b.id !== 'string' || !/^[-0-9a-f]{36}$/.test(b.id) || ![b.x, b.z, b.yaw].every(Number.isFinite) || Math.abs(b.x) > 165 || b.z < -130 || b.z > 205 || Math.abs(b.yaw) > 1e6) {
         fail(400, 'Invalid presence');
       }
       if ([...presence.values()].filter((v) => now - v.seen <= 4500).length >= 100 && !presence.has(b.id)) fail(429, 'Local store is full');
-      const next = { id: b.id, x: b.x, z: b.z, yaw: b.yaw, walking: b.walking === true, trolley: b.trolley === true, seen: now };
+      const floor = [1, 2, 3].includes(b.floor) ? b.floor : 1;
+      const next = { id: b.id, x: b.x, z: b.z, yaw: b.yaw, floor, walking: b.walking === true, trolley: b.trolley === true, seen: now };
       const violation = validatePresence(presence.get(b.id), next);
       if (violation) fail(409, violation);
       presence.set(b.id, next);
@@ -187,9 +192,11 @@ async function handle(req, res) {
       return json(res, 200, {
         products: db.products.filter((pr) => pr.active !== false),
         sections,
+        mallProducts: (db.mallProducts || []).filter((pr) => pr.active !== false),
+        mallSections,
         onlinePayment: razorpayConfigured(),
         mode: supabaseEnabled ? 'supabase' : 'demo',
-        version: '4.0.0',
+        version: '5.0.0',
       });
     }
     if (p === '/api/ads' && m === 'GET') {
@@ -295,18 +302,18 @@ async function handle(req, res) {
         instructions: typeof b.instructions === 'string' ? b.instructions.slice(0, 500) : '',
         ...q,
       };
-      for (const l of q.lines) db.products.find((pr) => pr.id === l.id).stock -= l.quantity;
+      for (const l of q.lines) catalogPool().find((pr) => pr.id === l.id).stock -= l.quantity;
       db.orders.push(o);
       save();
       if (supabase) {
-        supabase.rpc('place_order_atomic', {
+        Promise.resolve(supabase.rpc('place_order_atomic', {
           p_user_id: u.id,
           p_checkout_key: b.key,
           p_fulfillment: b.fulfillment,
           p_address: o.address,
-          p_items: q.lines.map((l) => ({ sku: db.products.find((pr) => pr.id === l.id)?.sku, quantity: l.quantity })),
+          p_items: q.lines.map((l) => ({ sku: catalogPool().find((pr) => pr.id === l.id)?.sku, quantity: l.quantity })),
           p_delivery_fee: q.delivery,
-        }).catch(() => {});
+        })).catch(() => {});
       }
       return json(res, 201, o);
     }
@@ -321,7 +328,7 @@ async function handle(req, res) {
     if (p === '/api/wishlist' && m === 'POST') {
       const u = requireUser(req);
       const b = await body(req);
-      if (!db.products.some((pr) => pr.id === b.id)) fail(404, 'Product not found');
+      if (!catalogPool().some((pr) => pr.id === b.id)) fail(404, 'Product not found');
       const ids = new Set(db.wishlists[u.id] || []);
       if (ids.has(b.id)) ids.delete(b.id);
       else ids.add(b.id);
@@ -352,7 +359,7 @@ async function handle(req, res) {
         if (!o || !statuses.includes(b.status)) fail(400, 'Invalid order or status');
         if (['Cancelled', 'Delivered'].includes(o.status) && b.status !== o.status) fail(409, 'Final order status cannot be changed');
         if (b.status === 'Cancelled' && o.status !== 'Cancelled') {
-          for (const l of o.lines) db.products.find((pr) => pr.id === l.id).stock += l.quantity;
+          for (const l of o.lines) { const target = catalogPool().find((pr) => pr.id === l.id); if (target) target.stock += l.quantity; }
         }
         o.status = b.status;
         save();
@@ -375,13 +382,18 @@ async function handle(req, res) {
     if (m !== 'GET' && m !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
     const file = resolveStaticFile(p);
     if (!file) return json(res, 404, { error: 'Not found' });
+    const ext = path.extname(file);
+    const compressible = new Set(['.html', '.css', '.js', '.mjs', '.json', '.glb', '.gltf', '.hdr', '.wav', '.svg', '.wasm']);
+    const useGzip = m === 'GET' && compressible.has(ext) && /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
     res.writeHead(200, {
-      'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
+      'Content-Type': mime[ext] || 'application/octet-stream',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'Cache-Control': file.includes('assets') || file.includes('vendor') ? 'public, max-age=3600' : 'no-cache',
+      ...(useGzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
     });
     if (m === 'HEAD') res.end();
+    else if (useGzip) fs.createReadStream(file).pipe(zlib.createGzip({ level: 6 })).pipe(res);
     else fs.createReadStream(file).pipe(res);
   } catch (e) {
     if (!e.status) console.error(e);
@@ -392,7 +404,7 @@ async function handle(req, res) {
 export function start() {
   const server = http.createServer(handle);
   server.listen(port, host, () => {
-    console.log(`HyperMart 3D v4.0: http://${host}:${port} (${supabaseEnabled ? 'Supabase' : 'Local JSON'} mode)`);
+    console.log(`HyperMart 3D v5.0: http://${host}:${port} (${supabaseEnabled ? 'Supabase' : 'Local JSON'} mode)`);
     console.log(`Admin access key: ${adminKey}`);
   });
   return server;

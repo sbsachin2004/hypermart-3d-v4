@@ -1,194 +1,236 @@
 import * as THREE from 'three';
 
-function normalizeVehicle(model, targetLength) {
-  const wrap = new THREE.Group();
-  wrap.add(model);
-  model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-  const maxSpan = Math.max(size.z, size.x, 0.01);
-  const s = targetLength / maxSpan;
-  model.scale.setScalar(s);
-  model.updateMatrixWorld(true);
-  const box2 = new THREE.Box3().setFromObject(model);
-  const c2 = box2.getCenter(new THREE.Vector3());
-  model.position.set(-c2.x, -box2.min.y, -c2.z);
+const VEHICLE_CATALOG = [
+  { key: 'hatch', path: 'assets/vehicles/indian_hatchback.glb', kind: 'car', r: 0.31, len: 4.0 },
+  { key: 'suv', path: 'assets/vehicles/indian_suv.glb', kind: 'car', r: 0.37, len: 4.6 },
+  { key: 'sedan', path: 'assets/vehicles/indian_sedan.glb', kind: 'car', r: 0.33, len: 4.5 },
+  { key: 'auto', path: 'assets/vehicles/indian_autorickshaw.glb', kind: 'auto', r: 0.25, len: 2.8 },
+  { key: 'scooter', path: 'assets/vehicles/indian_scooter.glb', kind: 'two', r: 0.24, len: 1.9 },
+  { key: 'moto', path: 'assets/vehicles/indian_motorcycle.glb', kind: 'two', r: 0.29, len: 2.1 },
+  { key: 'van', path: 'assets/vehicles/hypermart_delivery_van.glb', kind: 'van', r: 0.36, len: 5.0 },
+  { key: 'bus', path: 'assets/vehicles/indian_city_bus.glb', kind: 'bus', r: 0.48, len: 8.8 },
+];
 
-  const wheels = [];
-  const frontSteers = [];
-  const taillights = [];
-  model.traverse((obj) => {
-    const n = (obj.name || '').toLowerCase();
-    if (n.startsWith('wheel_') || n === 'wheels' || n === 'wheels.001' || n.includes('wheel_r') || n.includes('wheel_f')) {
-      wheels.push(obj);
-    }
-    if (n.startsWith('steer_fl') || n.startsWith('steer_fr') || n === 'steer_fork') {
-      frontSteers.push(obj);
-    }
-    if (n.includes('taillight') || n.includes('lights_red')) {
-      if (obj.isMesh && obj.material) taillights.push(obj.material);
-    }
-  });
-  return { root: wrap, wheels, frontSteers, taillights };
-}
-
-function makeRadialGlowTexture(rgb) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
-  g.addColorStop(0, `rgba(${rgb}, 0.85)`);
-  g.addColorStop(0.45, `rgba(${rgb}, 0.32)`);
-  g.addColorStop(1, `rgba(${rgb}, 0.0)`);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
+/**
+ * Authentic Indian Left-Hand Traffic System:
+ * - Watertight -Z-forward Indian vehicles (Hatchback, SUV, Sedan, Auto, Scooter, Bike, Delivery Van, Bus)
+ * - Every moving motorcycle/scooter has a helmeted rider; every moving 4-wheeler/auto/bus has a visible driver
+ * - Working 3-phase traffic light compliance, vehicle-to-vehicle headway, brake glow & turn indicators
+ */
 export class TrafficSystem {
-  constructor(scene, assetLoader) {
+  constructor(scene, assetLoader, settings) {
     this.scene = scene;
-    this.loader = assetLoader;
-    this.moving = [];
-    this.parked = [];
+    this.assets = assetLoader;
+    this.settings = settings;
     this.group = new THREE.Group();
-    this.group.name = 'TrafficSystem';
+    this.group.name = 'IndianTrafficGroup';
+    this.templates = new Map();
+    this.vehicles = [];
+    this.parked = [];
+    this.phaseTimer = 0;
+    this.signalPhase = 'NS_GREEN';
+  }
+
+  async loadGLB(url) {
+    try {
+      if (this.assets?.instantiateGLB) {
+        const res = await this.assets.instantiateGLB(url);
+        return res?.scene || res || null;
+      }
+      if (this.assets?.loadGLTF) {
+        const g = await this.assets.loadGLTF(url);
+        return g?.scene?.clone?.(true) || null;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  cloneVehicle(key, occupied = true) {
+    const proto = this.templates.get(key);
+    if (!proto) return null;
+    const root = proto.clone(true);
+    const wheels = [];
+    const steers = [];
+    let taillight = null;
+    let indL = null;
+    let indR = null;
+
+    root.traverse((o) => {
+      if (o.name?.startsWith('Wheel_')) wheels.push(o);
+      if (o.name?.startsWith('Steer_')) steers.push(o);
+      if (o.name === 'Taillights' && o.material) {
+        o.material = o.material.clone();
+        taillight = o.material;
+      }
+      if (o.name === 'Indicator_L' && o.material) {
+        o.material = o.material.clone();
+        indL = o.material;
+      }
+      if (o.name === 'Indicator_R' && o.material) {
+        o.material = o.material.clone();
+        indR = o.material;
+      }
+      // Show Driver / Rider cleanly on all moving vehicles; hide on empty parked vehicles
+      if (o.name?.startsWith('Driver') || o.name?.startsWith('Rider')) {
+        o.visible = occupied;
+      }
+    });
+    return { root, wheels, steers, taillight, indL, indR };
+  }
+
+  async init() {
     this.scene.add(this.group);
-    this.ready = false;
-    this.headGlowTex = typeof document !== 'undefined' ? makeRadialGlowTexture('255,240,205') : null;
-    this.tailGlowTex = typeof document !== 'undefined' ? makeRadialGlowTexture('255,36,24') : null;
-  }
+    await Promise.all(
+      VEHICLE_CATALOG.map(async (v) => {
+        const sc = await this.loadGLB(v.path);
+        if (sc) this.templates.set(v.key, sc);
+      })
+    );
 
-  async init(obstacles) {
-    // Parked vehicles in exterior parking bays (matching Ref 1: SUV, sedan, motorcycle by curb)
-    const parkedSpecs = [
-      { url: '/assets/vehicles/suv_modern.glb', len: 4.5, x: -15, z: 31.5, yaw: 0.03, color: '#6b7e91' },
-      { url: '/assets/vehicles/hatchback_modern.glb', len: 3.9, x: -11, z: 31.5, yaw: -0.02, color: '#9e2b2f' },
-      { url: '/assets/vehicles/car_concept.glb', len: 4.4, x: 11, z: 31.5, yaw: 0.04, color: null },
-      { url: '/assets/vehicles/suv_modern.glb', len: 4.5, x: 15, z: 31.5, yaw: -0.02, color: '#a8b0b8' },
-      { url: '/assets/vehicles/motorcycle_modern.glb', len: 2.0, x: 7.4, z: 27.2, yaw: -0.55, color: '#1c1f24' },
+    const maxCount = Math.min(20, this.settings?.trafficCount || 12);
+    // Indian LHT lanes:
+    // Lane 0 (Main Eastbound +X, left side near mall z=32.8): rotY = -Math.PI/2
+    // Lane 1 (Main Eastbound inner +X, z=35.6): rotY = -Math.PI/2
+    // Lane 2 (Main Westbound -X, far side z=40.4): rotY = +Math.PI/2
+    // Lane 3 (Main Westbound outer -X, z=43.2): rotY = +Math.PI/2
+    // Lane 4 (Cross Northbound -Z, x=46.8): rotY = 0
+    // Lane 5 (Cross Southbound +Z, x=53.2): rotY = Math.PI
+    const lanes = [
+      { id: 'EB_OUTER', axis: 'x', dir: 1, fixed: 32.8, ry: -Math.PI / 2, stopCoord: 39.5, range: [-68, 82] },
+      { id: 'EB_INNER', axis: 'x', dir: 1, fixed: 35.6, ry: -Math.PI / 2, stopCoord: 39.5, range: [-68, 82] },
+      { id: 'WB_INNER', axis: 'x', dir: -1, fixed: 40.4, ry: Math.PI / 2, stopCoord: 58.5, range: [-68, 82] },
+      { id: 'WB_OUTER', axis: 'x', dir: -1, fixed: 43.2, ry: Math.PI / 2, stopCoord: 58.5, range: [-68, 82] },
+      { id: 'CROSS_NB', axis: 'z', dir: -1, fixed: 46.8, ry: 0, stopCoord: 48.0, range: [-70, 95] },
+      { id: 'CROSS_SB', axis: 'z', dir: 1, fixed: 53.2, ry: Math.PI, stopCoord: 28.0, range: [-70, 95] },
     ];
 
-    for (const sp of parkedSpecs) {
-      try {
-        const { scene } = await this.loader.instantiateGLB(sp.url);
-        if (sp.color) {
-          scene.traverse((o) => {
-            if (o.isMesh && o.material?.name === 'CarPaint') {
-              o.material = o.material.clone();
-              o.material.color.set(sp.color);
-            }
-          });
-        }
-        const v = normalizeVehicle(scene, sp.len);
-        v.root.position.set(sp.x, 0, sp.z);
-        v.root.rotation.y = sp.yaw;
-        this.group.add(v.root);
-        this.parked.push(v);
-        if (sp.len > 2.5) obstacles.push({ x: sp.x, z: sp.z, w: 2.1, d: 4.3 });
-        else obstacles.push({ x: sp.x, z: sp.z, w: 1.0, d: 2.1 });
-      } catch (e) {
-        console.warn('Parked vehicle load error:', sp.url, e);
-      }
+    const mix = ['hatch', 'scooter', 'auto', 'suv', 'moto', 'sedan', 'bus', 'van', 'hatch', 'moto', 'auto', 'suv', 'scooter', 'sedan'];
+    for (let i = 0; i < maxCount; i++) {
+      const lane = lanes[i % lanes.length];
+      const spec = VEHICLE_CATALOG.find((c) => c.key === mix[i % mix.length]) || VEHICLE_CATALOG[0];
+      const built = this.cloneVehicle(spec.key, true);
+      if (!built) continue;
+
+      const slot = Math.floor(i / lanes.length);
+      const t = lane.axis === 'x' ? (-16 + slot * 18 + (i % 4) * 3.5) : (10 + slot * 22);
+      const x = lane.axis === 'x' ? t : lane.fixed;
+      const z = lane.axis === 'x' ? lane.fixed : t;
+      built.root.position.set(x, 0, z);
+      built.root.rotation.y = lane.ry;
+      this.group.add(built.root);
+
+      const maxSpeed = spec.kind === 'bus' ? 7.5 : spec.kind === 'two' ? 11.2 : spec.kind === 'auto' ? 8.2 : 10.2;
+      this.vehicles.push({
+        ...built,
+        spec,
+        lane,
+        speed: maxSpeed * 0.75,
+        maxSpeed,
+        braking: false,
+        blinkOffset: i * 0.6,
+      });
     }
 
-    // Moving traffic fleet covering all 5 required classes:
-    // Sedan (Ref 3), SUV, Hatchback, Motorcycle, Delivery Van
-    const laneSpecs = [
-      { url: '/assets/vehicles/sedan_modern.glb', len: 4.4, laneZ: 41.2, dir: -1, speed: 5.4, offset: -12, color: '#c4cad0' },
-      { url: '/assets/vehicles/hypermart_van.glb', len: 5.1, laneZ: 41.2, dir: -1, speed: 5.4, offset: 16, color: '#f0f3f5' },
-      { url: '/assets/vehicles/suv_modern.glb', len: 4.6, laneZ: 45.6, dir: 1, speed: 6.2, offset: -20, color: '#2b3e52' },
-      { url: '/assets/vehicles/hatchback_modern.glb', len: 3.9, laneZ: 45.6, dir: 1, speed: 6.2, offset: 4, color: '#b5282c' },
-      { url: '/assets/vehicles/motorcycle_modern.glb', len: 2.0, laneZ: 40.3, dir: -1, speed: 7.4, offset: 4, color: '#20242a' },
-      { url: '/assets/vehicles/car_concept.glb', len: 4.5, laneZ: 45.6, dir: 1, speed: 6.2, offset: 24, color: null },
+    // Add Parked Indian Cars, Scooters & Delivery Van in Parking Bay & Auto Stand (unoccupied = realistic parked)
+    const parkedPlacements = [
+      { key: 'van', x: -32, z: 25.5, ry: Math.PI / 2 },
+      { key: 'auto', x: 16.5, z: 26.8, ry: -Math.PI / 4 },
+      { key: 'auto', x: 19.8, z: 26.8, ry: -Math.PI / 4 },
+      { key: 'scooter', x: -10.5, z: 26.4, ry: Math.PI },
+      { key: 'moto', x: -12.0, z: 26.4, ry: Math.PI },
+      { key: 'suv', x: 30.5, z: 25.5, ry: 0 },
+      { key: 'hatch', x: 34.0, z: 25.5, ry: 0 },
     ];
-
-    for (let i = 0; i < laneSpecs.length; i++) {
-      const sp = laneSpecs[i];
-      try {
-        const { scene } = await this.loader.instantiateGLB(sp.url);
-        if (sp.color) {
-          scene.traverse((o) => {
-            if (o.isMesh && o.material?.name === 'CarPaint') {
-              o.material = o.material.clone();
-              o.material.color.set(sp.color);
-            }
-          });
-        }
-        const v = normalizeVehicle(scene, sp.len);
-        // Real SpotLight on hero foreground vehicles + additive road headlight beam & taillight wash
-        let hlSpot = null;
-        if (i < 2) {
-          hlSpot = new THREE.SpotLight('#fff4dd', 4.0, 20, Math.PI / 4.8, 0.75, 2.0);
-          hlSpot.position.set(0, 0.72, -sp.len * 0.45);
-          const target = new THREE.Object3D();
-          target.position.set(0, 0.0, -sp.len * 0.45 - 8);
-          v.root.add(hlSpot, target);
-          hlSpot.target = target;
-        }
-
-        // Soft radial headlight spill & taillight red reflection on wet asphalt (Ref 3)
-        const beamCone = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.2, 5.2),
-          new THREE.MeshBasicMaterial({ map: this.headGlowTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
-        );
-        beamCone.rotation.x = -Math.PI / 2;
-        beamCone.position.set(0, 0.02, -sp.len * 0.5 - 2.3);
-        v.root.add(beamCone);
-
-        const tailPool = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.0, 2.6),
-          new THREE.MeshBasicMaterial({ map: this.tailGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
-        );
-        tailPool.rotation.x = -Math.PI / 2;
-        tailPool.position.set(0, 0.02, sp.len * 0.5 + 1.0);
-        v.root.add(tailPool);
-
-        v.root.position.set(sp.offset, 0, sp.laneZ);
-        v.root.rotation.y = sp.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
-        this.group.add(v.root);
-        this.moving.push({ ...v, ...sp, x: sp.offset, wheelAngle: 0, curSpeed: sp.speed, hlSpot, tailPool });
-      } catch (e) {
-        console.warn('Moving vehicle load error:', sp.url, e);
-      }
+    for (const p of parkedPlacements) {
+      const built = this.cloneVehicle(p.key, false);
+      if (!built) continue;
+      built.root.position.set(p.x, 0, p.z);
+      built.root.rotation.y = p.ry;
+      this.group.add(built.root);
+      this.parked.push(built);
     }
-    this.ready = true;
+
+    return this;
   }
 
-  update(dt, timeSec, detailLevel = 2) {
-    if (!this.ready) return;
-    const span = 76; // -38 .. +38 road length
-    for (let i = 0; i < this.moving.length; i++) {
-      const v = this.moving[i];
-      // Periodic gentle braking near crosswalk (x around 0) & acceleration past it
-      const nearCrosswalk = Math.abs(v.x) < 7 && Math.sin(timeSec * 0.6 + i) > 0.35;
-      const targetSpeed = nearCrosswalk ? v.speed * 0.42 : v.speed;
-      const braking = targetSpeed < v.curSpeed - 0.15;
-      v.curSpeed += (targetSpeed - v.curSpeed) * Math.min(1, dt * 2.5);
+  getSignalPhase() {
+    return this.signalPhase;
+  }
 
-      v.x += v.dir * v.curSpeed * dt;
-      if (v.x > 38) v.x = -38;
-      if (v.x < -38) v.x = 38;
+  update(dt, elapsed) {
+    // 1. Traffic signal cycle (18s full cycle: Main EB/WB green -> yellow -> Cross NB/SB green -> yellow)
+    this.phaseTimer = (this.phaseTimer + dt) % 18;
+    if (this.phaseTimer < 7.5) this.signalPhase = 'EW_GREEN';
+    else if (this.phaseTimer < 9.0) this.signalPhase = 'EW_YELLOW';
+    else if (this.phaseTimer < 16.5) this.signalPhase = 'NS_GREEN';
+    else this.signalPhase = 'NS_YELLOW';
 
-      // Subtle lane weave & front wheel steering
-      const sway = Math.sin(timeSec * 0.8 + i * 2.1) * 0.08;
-      const steerAng = Math.cos(timeSec * 0.8 + i * 2.1) * 0.05;
-      v.root.position.set(v.x, 0, v.laneZ + sway);
-      v.root.rotation.y = (v.dir > 0 ? -Math.PI / 2 : Math.PI / 2) + steerAng * 0.3;
+    // Map signal state cleanly for EnvironmentBuilder signal poles (main = EW, cross = NS)
+    const mainMustStop = this.signalPhase === 'NS_GREEN' || this.signalPhase === 'NS_YELLOW';
+    const crossMustStop = this.signalPhase === 'EW_GREEN' || this.signalPhase === 'EW_YELLOW';
 
-      v.wheelAngle -= (v.curSpeed * dt) / 0.33;
-      for (const w of v.wheels) w.rotation.x = v.wheelAngle;
-      for (const s of v.frontSteers) s.rotation.y = steerAng;
+    const blinkOn = Math.sin(elapsed * 7.5) > 0;
 
-      // Brake light intensification
-      if (v.tailPool) v.tailPool.material.opacity = braking ? 0.42 : 0.20;
-      for (const m of v.taillights) {
-        if (m.emissiveIntensity !== undefined) m.emissiveIntensity = braking ? 3.2 : 1.5;
+    for (const v of this.vehicles) {
+      const { lane, spec } = v;
+      const curCoord = lane.axis === 'x' ? v.root.position.x : v.root.position.z;
+
+      // Check traffic light ahead
+      let mustStop = false;
+      const stop = lane.stopCoord;
+      const distToStop = (stop - curCoord) * lane.dir;
+      if ((lane.axis === 'x' && mainMustStop) || (lane.axis === 'z' && crossMustStop)) {
+        if (distToStop > 0.5 && distToStop < 11.5) mustStop = true;
       }
-      if (v.hlSpot) v.hlSpot.visible = detailLevel >= 1;
+
+      // Check ahead vehicle on the same lane
+      for (const other of this.vehicles) {
+        if (other === v || other.lane !== lane) continue;
+        const oCoord = lane.axis === 'x' ? other.root.position.x : other.root.position.z;
+        const gap = (oCoord - curCoord) * lane.dir;
+        const safeGap = spec.len * 0.5 + other.spec.len * 0.5 + 3.2;
+        if (gap > 0 && gap < safeGap) {
+          mustStop = true;
+          break;
+        }
+      }
+
+      const targetSpeed = mustStop ? 0 : v.maxSpeed;
+      v.speed += (targetSpeed - v.speed) * Math.min(1, dt * (mustStop ? 5.5 : 2.2));
+      v.braking = mustStop && v.speed < v.maxSpeed * 0.85;
+
+      const delta = v.speed * lane.dir * dt;
+      if (lane.axis === 'x') {
+        v.root.position.x += delta;
+        if (v.root.position.x > lane.range[1]) v.root.position.x = lane.range[0];
+        if (v.root.position.x < lane.range[0]) v.root.position.x = lane.range[1];
+      } else {
+        v.root.position.z += delta;
+        if (v.root.position.z > lane.range[1]) v.root.position.z = lane.range[0];
+        if (v.root.position.z < lane.range[0]) v.root.position.z = lane.range[1];
+      }
+
+      // Forward-rolling wheel spin around local X (matching -Z forward axis)
+      const dSpin = (v.speed * dt) / (spec.r || 0.32);
+      for (const w of v.wheels) w.rotation.x -= dSpin;
+
+      // Subtle steering & lean near signals/turns
+      const steerAng = Math.sin(elapsed * 0.7 + v.blinkOffset) * 0.04;
+      for (const st of v.steers) {
+        const isFront = st.name.includes('FL') || st.name.includes('FR') || st.name.includes('F');
+        if (isFront) st.rotation.y = (st.position.x < 0 ? Math.PI : 0) + steerAng;
+      }
+
+      // Brake lights & hazard/indicator pulse
+      if (v.taillight?.emissive) {
+        v.taillight.emissive.setRGB(v.braking ? 2.4 : 1.1, 0.1, 0.08);
+      }
+      if (v.indL?.emissive && v.indR?.emissive) {
+        const showInd = v.braking && spec.kind === 'auto' && blinkOn;
+        v.indL.emissive.setRGB(showInd ? 1.8 : 0, showInd ? 1.1 : 0, 0);
+      }
     }
   }
 }

@@ -1,0 +1,143 @@
+{
+  "timestamp": "2026-12-04T16:05:39.357Z",
+  "environment": "Headless Chromium 1366x768 (SwiftShader software rasterizer)",
+  "startupMs": 10895,
+  "floorTransitionMs": 2637,
+  "consoleErrors": [],
+  "httpFailures": [],
+  "pageErrors": [],
+  "screenshotsCaptured": 24,
+  "shots": [
+    {
+      "file": "01-welcome-screen.png",
+      "note": "V5 Welcome Overlay & Initial Mall Scene"
+    },
+    {
+      "file": "02-exterior-mall-facade.png",
+      "note": "Exterior Mall Facade, Canopy & Sliding Glass Doors"
+    },
+    {
+      "file": "03-exterior-indian-traffic.png",
+      "note": "Nighttime 320m Indian Commercial Avenue & Left-Hand Traffic"
+    },
+    {
+      "file": "04-exterior-plants-bus-stop.png",
+      "note": "MTC Bus Stop, Auto Stand & Palm Trees Grounded in Stone Pits"
+    },
+    {
+      "file": "05-floor1-groceries-overview.png",
+      "note": "Floor 1 Hypermarket Neutral Lighting Overview (Zero Flicker)"
+    },
+    {
+      "file": "06-floor1-indian-brands.png",
+      "note": "Floor 1 Indian Products & EN Aisle Signage"
+    },
+    {
+      "file": "07-floor1-tamil-signage.png",
+      "note": "Tamil Bilingual HUD & 3D Aisle Signage"
+    },
+    {
+      "file": "08-floor1-trolley-hands.png",
+      "note": "Rigid Trolley Pushing Pose & Handlebar Grip"
+    },
+    {
+      "file": "09-floor1-trolley-exit-blocked.png",
+      "note": "Trolley Exit Blocked at Entrance Doors"
+    },
+    {
+      "file": "10-floor1-trolley-escalator-blocked.png",
+      "note": "Trolley Blocked at Escalator With Safety Lift Prompt"
+    },
+    {
+      "file": "11-atrium-lifts-escalators-stairs.png",
+      "note": "Triple-Height Atrium: Glass Lifts, Escalators & Switchback Stairs"
+    },
+    {
+      "file": "12-lift-panel-travel.png",
+      "note": "Inside West Glass Lift on Floor 2 With Floor Panel & Trolley"
+    },
+    {
+      "file": "13-floor2-fashion-overview.png",
+      "note": "Floor 2 Fashion Atrium & Showroom Balcony View"
+    },
+    {
+      "file": "14-floor2-clothing-racks-mannequins.png",
+      "note": "Floor 2 Clothing Racks, Mannequins & Ceramic Potted Plants"
+    },
+    {
+      "file": "15-floor2-product-variants.png",
+      "note": "Floor 2 Fashion Size & Color Picker Modal"
+    },
+    {
+      "file": "16-floor2-trial-rooms.png",
+      "note": "Floor 2 Trial Rooms & Full-Length Mirror"
+    },
+    {
+      "file": "17-staircase-walk-f2-f3.png",
+      "note": "Grand Switchback Staircase Flight (Floor 2 -> Floor 3)"
+    },
+    {
+      "file": "18-floor3-techzone-electronics.png",
+      "note": "Floor 3 TechZone Electronics & 4K OLED Display"
+    },
+    {
+      "file": "19-floor3-appliances.png",
+      "note": "Floor 3 HomePlus Smart Appliances"
+    },
+    {
+      "file": "20-floor3-foodcourt.png",
+      "note": "Floor 3 Dakshin Food Court & Filter Coffee Lounge"
+    },
+    {
+      "file": "21-floor3-cineplex-arcade.png",
+      "note": "Floor 3 CinePlex Multiplex & Arcade Zone"
+    },
+    {
+      "file": "22-mall-directory-modal.png",
+      "note": "3-Floor Mall Directory Modal"
+    },
+    {
+      "file": "23-graphics-presets-eco.png",
+      "note": "Graphics Settings Modal (Eco to Cinematic 8K + Auto Perf)"
+    },
+    {
+      "file": "24-checkout-crisp-billing.png",
+      "note": "Crisp Zero-Blur Checkout & Barcode Scan Modal"
+    }
+  ],
+  "benchmarks": {
+    "performance": {
+      "fps": 89,
+      "onePercentLow": 60,
+      "frameTimeMs": 11.2,
+      "drawCalls": 386,
+      "triangles": 84638,
+      "floor": 1,
+      "mode": "webgl2",
+      "preset": "performance",
+      "autoDowngraded": false
+    },
+    "balanced": {
+      "fps": 59,
+      "onePercentLow": 28,
+      "frameTimeMs": 17.1,
+      "drawCalls": 848,
+      "triangles": 694840,
+      "floor": 1,
+      "mode": "webgl2",
+      "preset": "balanced",
+      "autoDowngraded": false
+    },
+    "high": {
+      "fps": 49,
+      "onePercentLow": 28,
+      "frameTimeMs": 20.4,
+      "drawCalls": 829,
+      "triangles": 691446,
+      "floor": 1,
+      "mode": "webgl2",
+      "preset": "high",
+      "autoDowngraded": false
+    }
+  }
+}

@@ -1,50 +1,642 @@
-import {trolleyAllowed,atStation,RETURN_STATION,EXIT_NOTICE} from './zones.js';
-import {PRESETS,Billing} from './upgrade.js';
-import {StoreAudioV4} from './engine/StoreAudioV4.js';
-const audio=new StoreAudioV4();let billing=null,billingRun=0;let peerId=sessionStorage.getItem('hm-peer')||crypto.randomUUID(),presenceBusy=false;sessionStorage.setItem('hm-peer',peerId);let lastBoundary=0,returning=false,bagCount=0;
-import {World,makeArt,clamp} from './world.js';
-const $=id=>document.getElementById(id),money=n=>`₹${Number(n).toLocaleString('en-IN')}`,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},put=(key,value)=>localStorage.setItem(key,JSON.stringify(value));let products=[],sections=[],art={},world,cart=get('mw-cart',{}),auth=get('mw-auth',null),recent=get('mw-recent',[]),wishlist=[],mode=get('mw-mode','first'),quality=get('mw-quality','high'),currentPanel='',currentProduct=null,selected=null,toastTimer,fulfillment='delivery',checkoutKey=null,checkoutBusy=false;let ready=false;
-async function api(url,method='GET',data){let res=await fetch('/api/'+url,{method,headers:{'Content-Type':'application/json',...(auth?.token?{Authorization:'Bearer '+auth.token}:{})},...(data===undefined?{}:{body:JSON.stringify(data)})});let b=await res.json();if(!res.ok)throw Error(b.error||'Request failed');return b}
-const item=id=>products.find(p=>p.id===id),section=id=>sections.find(s=>s.id===id);const cartItems=()=>Object.entries(cart).map(([id,quantity])=>({id,quantity})).filter(l=>item(l.id)&&l.quantity>0);const totalCount=()=>cartItems().reduce((s,l)=>s+l.quantity,0);function totals(){let subtotal=0,discount=0;for(let l of cartItems()){let p=item(l.id);subtotal+=l.quantity*p.price;discount+=l.quantity*(p.mrp-p.price)}let delivery=fulfillment==='delivery'&&subtotal&&subtotal<499?39:0;return{subtotal,discount,delivery,total:subtotal+delivery}}
-const img=(p,cls='product-art')=>`<img class="${cls}" src="${art[p.id]||''}" alt="${esc(p.name)} packaging illustration">`;const closeBtn='<button class="close" data-action="close" aria-label="Close">×</button>';const head=t=>`<div class="panel-head"><h2>${esc(t)}</h2>${closeBtn}</div>`;
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
-function update(){put('mw-cart',cart);$('cart-count').textContent=totalCount();if(world)world.cart=cart;if(currentPanel==='cart')showCart();if(!$('browse').hidden)renderBrowse()}
-function add(id,n=1){if(billing&&!billing.done)return toast('Finish or cancel billing before changing your trolley');let p=item(id);if(!p)return;if((cart[id]||0)+n>p.stock)return toast('Not enough stock available');let q=(cart[id]||0)+n;if(q<=0)delete cart[id];else cart[id]=q;if(n>0){if(world){if(world.trolley&&world.active)world.animateProduct(p);audio.cue('pick',[world.pos.x,1,world.pos.z])}syncTrolleyButton();toast(`${p.name} added to trolley`)}checkoutKey=null;update()}
-function syncTrolleyButton(){ $('take-trolley').textContent=world?.trolley?'Return trolley':'＋ Take trolley';}
-function setTrolley(value){if(!world)return;world.trolley=value;put('hm-held-trolley',value);syncTrolleyButton()}
-function close(){document.body.classList.remove('billing-active');if(world){world.billingActive=false;world.billing=null;}if(currentPanel==='billing'){billingRun++;billing=null;if(world){world.scan=null;world.cart=cart;}}currentPanel='';$('drawer').hidden=true;$('modal').hidden=true;$('overlay').hidden=true;if(world)world.paused=false}
-function showPanel(type,html,drawer=false){if(currentPanel==='billing'&&type!=='billing'){billingRun++;billing=null;if(world){world.scan=null;world.billing=null;world.cart=cart}}currentPanel=type;document.body.classList.toggle('billing-active',type==='billing');if(world)world.billingActive=type==='billing';$('overlay').hidden=type==='billing';$('drawer').hidden=!drawer;$('modal').hidden=drawer;$(drawer?'drawer-content':'modal-content').innerHTML=html;if(world)world.paused=true}
-function setMode(m){audio.start();mode=m;if(m!=='quick'&&!world){m=mode='quick';toast('WebGL unavailable. Quick shopping is available.')}put('mw-mode',m);$('welcome').hidden=true;$('world').hidden=m==='quick';$('browse').hidden=m!=='quick';$('mode').innerHTML=m==='quick'?'◫ <span>Quick shop</span>':`◫ <span>${m==='first'?'3D store':'Third person'}</span>`;if(world){world.mode=m==='third'?'third':'first';world.active=m!=='quick'}if(m==='quick')renderBrowse();close()}
-function showModes(){showPanel('mode',head('Choose your shopping mode')+`<p class="small">Your trolley stays the same in every mode.</p>${[['first','First person','Explore through your own eyes.'],['third','Third person','Follow your shopping character.'],['quick','Quick shopping','Browse the catalogue in a grid.']].map(([m,t,d])=>`<button class="secondary full" data-action="mode" data-id="${m}">${t} ${mode===m?'✓':''}<br><span class="small">${d}</span></button>`).join('')}`)}
-async function take(){if(!world||!world.active)return;if(world.trolley)return requestReturn();if(!atStation(world.pos.x,world.pos.z)){world.guideReturn(true);$('route-banner').textContent='→ Walk to the trolley collection station';$('route-banner').hidden=false;toast('Collect a trolley at the marked station inside the entrance.');return}audio.start();world.paused=true;try{while(presenceBusy)await new Promise(r=>setTimeout(r,50));presenceBusy=true;await api('presence','POST',{id:peerId,x:world.pos.x,z:world.pos.z,yaw:world.pos.yaw,walking:false,trolley:true});setTrolley(true);toast('Your trolley is ready. Pick any product!')}catch(e){toast('Could not collect trolley: '+e.message)}finally{presenceBusy=false;world.paused=false}}
-function requestReturn(){if(!world?.trolley)return;if(totalCount()){showPanel('return',head('Return your trolley?')+`<p>${EXIT_NOTICE}</p><p>Your trolley contains ${totalCount()} unpaid items. Choose how to continue.</p><button class="primary full" data-action="close">Continue shopping</button><button class="secondary full" data-action="checkout">Proceed to checkout</button><button class="secondary full" data-action="abandon-return">Abandon items and return trolley</button>`);return}beginReturn()}
-function beginReturn(){close();returning=true;if(atStation(world.pos.x,world.pos.z))return finishReturn();world.guideReturn(true);$('route-banner').textContent='→ Returning trolley to the collection station';$('route-banner').hidden=false;if(!world.auto){returning=false;toast('Walk to the trolley return station near the entrance.')}}
-async function finishReturn(){if(!returning||!world?.trolley||!atStation(world.pos.x,world.pos.z))return;returning=false;world.paused=true;try{while(presenceBusy)await new Promise(r=>setTimeout(r,50));presenceBusy=true;await api('presence','POST',{id:peerId,x:world.pos.x,z:world.pos.z,yaw:world.pos.yaw,walking:false,trolley:false});let yaw=world.pos.yaw;world.returnAnimation={x:world.pos.x-Math.sin(yaw)*1.12,z:world.pos.z-Math.cos(yaw)*1.12,start:performance.now()};setTrolley(false)}catch(e){toast('Could not confirm trolley return: '+e.message);return}finally{presenceBusy=false;world.paused=false}$('route-banner').hidden=true;audio.cue('pack',[world.pos.x,1,world.pos.z]);toast('Trolley returned. You can now leave the supermarket.');}
+import { World } from '/world.js';
+import { Billing, PRESETS, detectRecommendedPreset, settingsFor } from '/upgrade.js';
+import { zoneAt } from '/zones.js';
 
-function summary(q=totals()){return `<div class="summary"><div><span>Subtotal</span><strong>${money(q.subtotal)}</strong></div><div><span>MRP savings (included)</span><strong>${money(q.discount)}</strong></div><div><span>Delivery</span><strong>${q.delivery?money(q.delivery):'Free'}</strong></div><div class="total"><span>Total</span><span>${money(q.total)}</span></div></div>`}
-function showCart(){let lines=cartItems();showPanel('cart',head(`Your trolley (${totalCount()})`)+(lines.length?lines.map(l=>{let p=item(l.id);return `<div class="cart-row">${img(p)}<div class="details"><h3>${esc(p.name)}</h3><span class="small">${esc(p.brand)} · ${esc(p.unit)}</span><div class="qty"><button data-action="minus" data-id="${p.id}" aria-label="Decrease ${esc(p.name)}">−</button><strong>${l.quantity}</strong><button data-action="add" data-id="${p.id}" aria-label="Increase ${esc(p.name)}">+</button><button class="remove" data-action="remove" data-id="${p.id}">Remove</button></div></div><strong>${money(p.price*l.quantity)}</strong></div>`}).join('')+summary()+`<button class="primary full" data-action="checkout">Continue to checkout →</button><button class="secondary full" data-action="empty">Empty trolley</button>`:`<div class="empty">Your trolley is waiting for something fresh.<br><br><button class="primary" data-action="close">Keep shopping</button></div>`),true)}
-function showProduct(id){let p=item(id);if(!p)return;currentProduct=id;recent=[id,...recent.filter(x=>x!==id)].slice(0,12);put('mw-recent',recent);showPanel('product',head(p.name)+img(p,'product-large')+`<div style="margin-top:13px"><span class="discount">${Math.round((1-p.price/p.mrp)*100)}% OFF</span> <span class="small">Aisle ${p.aisle} · Shelf ${p.shelf}</span></div><div class="product-price">${money(p.price)} <del>${money(p.mrp)}</del></div><p>${esc(p.brand)} · ${esc(p.unit)}</p><p class="small">${esc(p.description)} · ${p.stock} in stock</p><button class="primary full" data-action="pick" data-id="${p.id}" ${p.stock?'':'disabled'}>＋ Add to trolley</button><button class="secondary full" data-action="guide" data-id="${p.id}">⌖ Walk to shelf</button><button class="secondary full" data-action="wish" data-id="${p.id}">${wishlist.includes(id)?'♥ Remove from favourites':'♡ Save to favourites'}</button>`)}
-function search(query,limit=10){let q=query.toLowerCase().trim();return products.filter(p=>[p.name,p.brand,p.unit,section(p.section)?.name].join(' ').toLowerCase().includes(q)).slice(0,limit)}
-function showResults(){let q=$('search').value.trim(),r=q?search(q):recent.map(item).filter(Boolean).slice(0,5);$('search-results').innerHTML=r.length?r.map(p=>`<div class="result" data-action="product" data-id="${p.id}" role="button" tabindex="0">${img(p)}<div><strong>${esc(p.name)}</strong><div class="small">Aisle ${p.aisle} · ${esc(p.unit)}</div></div><strong class="small">${money(p.price)}</strong></div>`).join(''):'<div class="empty">No matching products</div>';$('search-results').hidden=!q&&!r.length}
-function renderBrowse(){let q=$('browse-search').value,cat=$('category-filter').value,brand=$('brand-filter').value,price=+$('price-filter').value;let list=search(q,1000).filter(p=>(!cat||p.section===cat)&&(!brand||p.brand===brand)&&(!price||p.price<price)&&(!$('offer-filter').checked||p.mrp>p.price)&&(!$('stock-filter').checked||p.stock>0));$('product-grid').innerHTML=list.map(p=>`<article class="product-card">${img(p)}<div><span class="small">${esc(p.brand)} · ${esc(p.unit)}</span><h3>${esc(p.name)}</h3></div><div class="price">${money(p.price)} <del>${money(p.mrp)}</del></div><div class="small">Aisle ${p.aisle} · ${p.stock?'In stock':'Out of stock'}</div><button class="primary" data-action="add" data-id="${p.id}" ${p.stock?'':'disabled'}>＋ Add${cart[p.id]?` (${cart[p.id]})`:''}</button><button class="link-button" data-action="product" data-id="${p.id}">View details</button></article>`).join('')||'<p>No products match these filters.</p>'}
-function guide(id){let p=item(id);if(!p)return;setMode('first');if(!world)return;world.guide(p,true);$('route-banner').hidden=false;$('route-banner').textContent=`→ Aisle ${p.aisle} / ${p.name} · following route`;toast('Guiding you to the product')}
-function map(){if(!world)return;let c=$('map'),ctx=c.getContext('2d'),sx=x=>12+(x+17)*6.35,sz=z=>7+(z+17)*2.9;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#23483b';ctx.fillRect(8,5,224,197);ctx.strokeStyle='#628172';ctx.strokeRect(8,5,224,197);for(let s of sections){ctx.fillStyle=s.color;ctx.globalAlpha=.72;ctx.fillRect(sx(s.x)-18,sz(s.z)-5,36,10);ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='bold 8px system-ui';ctx.textAlign='center';ctx.fillText(String(s.aisle),sx(s.x),sz(s.z)+3)}ctx.fillStyle='#91b5a0';ctx.font='9px system-ui';ctx.fillText('ENTRY',sx(0),sz(20)-2);ctx.fillText('NIGHT PLAZA',sx(0),sz(30));ctx.fillText('ROAD',sx(0),sz(44));ctx.fillText('CHECKOUT',sx(11),sz(17)+8);if(world.route.length){ctx.strokeStyle='#c8ed70';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx(world.pos.x),sz(world.pos.z));for(let [x,z] of world.route)ctx.lineTo(sx(x),sz(z));ctx.stroke()}if(world.destination){ctx.fillStyle='#f3b45d';ctx.beginPath();ctx.arc(sx(world.destination.x),sz(world.destination.z),5,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#d8fa91';ctx.beginPath();ctx.arc(sx(world.pos.x),sz(world.pos.z),4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()}
-function interaction(target,pos){if(!ready)return;map();audio.tick(world,performance.now());let near=Math.hypot(pos.x,(pos.z-21))<2.7;if(near&&!world.wasNearDoor)audio.cue('door',[0,2,21]);world.wasNearDoor=near;let s=sections.reduce((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)<Math.hypot(b.x-pos.x,b.z-pos.z)?a:b,sections[0]);$('location-name').textContent=pos.z>21?'HyperMart • Night plaza':pos.z>15?'Welcome entrance':s.name;$('location-detail').textContent=pos.z>21?'Walk through the central glass entrance.':pos.z>15?'Explore the store at your own pace.':`Aisle ${String(s.aisle).padStart(2,'0')} · ${s.name}`;let p=target&&item(target.id);if((p?.id??null)===selected)return;selected=p?.id??null;$('interaction').hidden=!p;if(p)$('interaction').innerHTML=img(p)+`<div><strong>${esc(p.name)}</strong><span class="small">${money(p.price)} · ${esc(p.unit)}</span></div><button class="primary" data-action="add" data-id="${p.id}">F · Pick</button><button class="secondary" data-action="product" data-id="${p.id}">E · View</button>`}
-function showLogin(after=''){showPanel('login',head('Welcome to HyperMart')+`<p class="small">Create a local demo account to place orders.</p><form id="login-form"><label class="field" id="name-field" hidden>Name<input name="name" maxlength="100" autocomplete="name"></label><label class="field">Email<input name="email" type="email" required autocomplete="email"></label><label class="field">Password<input name="password" type="password" minlength="8" required autocomplete="current-password"></label><p class="error" id="login-error"></p><button class="primary full" type="submit" id="login-submit">Sign in</button><button class="secondary full" type="button" id="register-toggle">Create an account</button></form>`);let register=false;$('register-toggle').onclick=()=>{register=!register;$('name-field').hidden=!register;$('login-form').elements.name.required=register;$('login-submit').textContent=register?'Create account':'Sign in';$('register-toggle').textContent=register?'Already have an account? Sign in':'Create an account'};$('login-form').onsubmit=async e=>{e.preventDefault();let b=Object.fromEntries(new FormData(e.target));try{auth=await api(register?'register':'login','POST',b);put('mw-auth',auth);wishlist=await api('wishlist');toast(`Welcome, ${auth.user.name}`);if(after==='checkout')showCheckout();else showAccount()}catch(err){$('login-error').textContent=err.message}}}
-async function showAccount(){if(!auth)return showLogin();try{let orders=await api('orders');showPanel('account',head('Your account')+`<p><strong>${esc(auth.user.name)}</strong><br><span class="small">${esc(auth.user.email)}</span></p><button class="secondary full" data-action="wishlist">♥ Favourites (${wishlist.length})</button><h3>Order history</h3>${orders.length?orders.map(o=>`<div class="order"><strong>${esc(o.id)} · ${money(o.total)}</strong><span class="small">${esc(o.status)} · ${esc(o.fulfillment)} · ${new Date(o.createdAt).toLocaleDateString()}</span><p>${o.lines.map(l=>`${esc(l.name)} × ${l.quantity}`).join(', ')}</p><button class="secondary" data-action="reorder" data-id="${esc(o.id)}">Reorder</button></div>`).join(''):'<p class="small">No orders yet.</p>'}<button class="secondary full" data-action="logout">Sign out</button>`,true);window.lastOrders=orders}catch(err){auth=null;put('mw-auth',null);showLogin()}}
-async function showCheckout(){if(!totalCount())return toast('Add products to your trolley first');if(!auth)return showLogin('checkout');let q;try{q=await api('quote','POST',{items:cartItems(),fulfillment})}catch(err){return toast(err.message)}showPanel('checkout',head('Checkout')+`<p class="notice">Demo store — orders are saved locally. No real goods are dispatched. Online payment is unavailable.</p><form id="checkout-form"><div class="choice"><label><input type="radio" name="fulfillment" value="delivery" ${fulfillment==='delivery'?'checked':''}> Home delivery</label><label><input type="radio" name="fulfillment" value="pickup" ${fulfillment==='pickup'?'checked':''}> Store pickup</label></div><label class="field" id="address-field" ${fulfillment==='pickup'?'hidden':''}>Delivery address<textarea name="address" maxlength="500" ${fulfillment==='delivery'?'required':''} placeholder="House number, street, city, PIN code"></textarea></label><label class="field">Time slot<select name="slot">${['09:00–12:00','12:00–15:00','15:00–18:00','18:00–21:00'].map(s=>`<option>${s}</option>`).join('')}</select></label><label class="field">Instructions (optional)<input name="instructions" maxlength="500"></label><div class="choice"><label><input type="radio" checked name="payment" value="cod"> Cash on delivery / pickup</label><label><input type="radio" disabled> Online (not configured)</label></div><div id="checkout-summary">${summary(q)}</div><p class="error" id="checkout-error"></p><button class="primary full" type="submit" id="place-order">Place demo order →</button></form>`,true);let form=$('checkout-form');form.onchange=async e=>{if(e.target.name==='fulfillment'){fulfillment=e.target.value;checkoutKey=null;$('address-field').hidden=fulfillment==='pickup';form.elements.address.required=fulfillment==='delivery';try{$('checkout-summary').innerHTML=summary(await api('quote','POST',{items:cartItems(),fulfillment}))}catch(err){$('checkout-error').textContent=err.message}}};form.onsubmit=async e=>{e.preventDefault();if(checkoutBusy)return;checkoutBusy=true;$('place-order').disabled=true;let key=checkoutKey??=crypto.randomUUID();try{let o=await api('orders','POST',{...Object.fromEntries(new FormData(form)),key,items:cartItems()});bagCount=totalCount();if(world)world.bags=Math.min(3,Math.ceil(bagCount/4));cart={};checkoutKey=null;billing=null;update();audio.cue('receipt');await refreshCatalog();showPanel('confirmation',head('Order placed!')+`<div style="font-size:50px;color:#6b9b38;text-align:center">✓</div><h3 style="text-align:center">Thank you for shopping.</h3><p class="notice">Demo order <strong>${esc(o.id)}</strong> was saved successfully. No actual payment or delivery will occur.</p>${summary(o)}<button class="primary full" data-action="account">View order history</button><button class="secondary full" data-action="close">Continue shopping</button>${world?.trolley?'<button class="primary full" data-action="return-trolley">Collect bags & return trolley</button>':''}`)}catch(err){$('checkout-error').textContent=err.message;$('place-order').disabled=false}finally{checkoutBusy=false}}}
-async function startBilling(){if(!totalCount())return toast('Your trolley is empty');let q;try{q=await api('quote','POST',{items:cartItems(),fulfillment})}catch(e){return toast(e.message)}billing=new Billing(q.lines);billingRun++;world.pos.yaw=Math.PI;world.pos.pitch=-.13;world.paused=true;world.billingActive=true;world.billing=billing;renderBilling()}
-function renderBilling(){if(!billing)return;let b=billing;if(world)world.billing=b;world.cart=Object.fromEntries(b.lines.filter(l=>l.quantity>l.scanned).map(l=>[l.id,l.quantity-l.scanned]));showPanel('billing',head('Counter 01 · Manual billing')+`<p class="small">Unload one product at a time. Watch the animated item travel across the counter before it is counted.</p><div class="billing-display"><span>${b.count} / ${b.expected} items scanned</span><strong>${money(b.total)}</strong><progress max="${b.expected}" value="${b.count}"></progress></div><div id="scan-status" class="notice" aria-live="polite">${b.done?'All products scanned. Ready for payment.':'Select a product to unload.'}</div>${b.lines.map(l=>`<div class="cart-row">${img(item(l.id))}<div class="details"><strong>${esc(l.name)}</strong><div class="small">${l.scanned} / ${l.quantity} scanned · ${money(l.price)}</div></div><button class="secondary unload" data-id="${l.id}" ${l.scanned===l.quantity||b.busy?'disabled':''}>Unload</button></div>`).join('')}<button id="assisted" class="secondary full" ${b.done||b.busy?'disabled':''}>Assisted scan remaining</button><button id="finish-billing" class="primary full" ${b.done?'':'disabled'}>Review final bill →</button><button id="skip-billing" class="secondary full" ${b.busy?'disabled':''}>Skip animation and review bill</button>`,true);document.querySelectorAll('.unload').forEach(el=>el.onclick=()=>scanOne(el.dataset.id));$('assisted').onclick=async()=>{let run=billingRun;while(billing===b&&run===billingRun&&!b.done){let l=b.lines.find(x=>x.scanned<x.quantity);await scanOne(l.id)}};$('finish-billing').onclick=()=>{billing=null;if(world){world.billing=null;world.cart=cart;}showCheckout()};$('skip-billing').onclick=()=>{billingRun++;billing=null;if(world){world.scan=null;world.billing=null;world.cart=cart;}showCheckout()}}
-async function scanOne(id){let b=billing,l=b?.next(id);if(!l)return;let run=billingRun;renderBilling();if(world.cart[id]>0)world.cart[id]--; $('scan-status').textContent='Conveyor moving: '+l.name;audio.cue('conveyor',[5.5,1.2,17.2]);world.scan={p:item(id),start:performance.now(),duration:1550,origin:{x:world.pos.x,z:world.pos.z,yaw:world.pos.yaw}};await new Promise(r=>setTimeout(r,850));if(run!==billingRun)return;audio.cue('scan',[6.55,1.4,17.2]);$('scan-status').textContent='Barcode read: '+l.name;await new Promise(r=>setTimeout(r,700));if(run!==billingRun)return;audio.cue('pack',[7,1,18]);b.finish(l);renderBilling()}
-function showSettings(){showPanel('settings',head('Graphics & experience')+`<div class="settings-row"><span>Graphics quality</span><select id="quality">${Object.keys(PRESETS).map(q=>`<option value="${q}">${q==='cinematic'?'Cinematic 8K capture':q[0].toUpperCase()+q.slice(1)}</option>`).join('')}</select></div><p class="small">Higher modes raise render resolution, distance and detail. Adaptive resolution limits GPU load. 8K capture is not native 8K gameplay.</p><div class="settings-row"><span>Vertical field of view</span><input id="fov" type="range" min="60" max="94" value="${world?.fov||76}"></div><div class="settings-row"><span>Camera height</span><input id="height" type="range" min="1.65" max="2.15" step=".05" value="${world?.cameraHeight||1.83}"></div><div class="settings-row"><span>Third-person distance</span><input id="distance" type="range" min="2.8" max="6" step=".2" value="${world?.cameraDistance||4.2}"></div><div class="settings-row"><span>Walking speed</span><input id="speed" type="range" min="2" max="5" step=".2" value="${world?.speed||3.7}"></div>${[['master','Master'],['music','Music'],['effects','Effects'],['ambient','Environment']].map(([k,n])=>`<div class="settings-row"><span>${n} volume</span><input id="audio-${k}" type="range" min="0" max="1" step=".05" value="${audio[k]}"></div>`).join('')}<button class="secondary full" id="mute">${audio.enabled?'Mute audio':'Enable audio'}</button><p class="small">Approximate frame rate: ${Math.round(world?.fps||0)} FPS (rolling estimate).</p><button class="secondary full" id="capture8k">Capture 8K scene PNG</button><button class="secondary full" data-action="modes">Change shopping mode</button>`);$('capture8k').onclick=async()=>{if(!world||mode==='quick')return toast('Enter the 3D world first');try{let blob=await world.capture8K(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hypermart-8k.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}catch(e){toast(e.message)}};$('quality').value=PRESETS[quality]?quality:quality==='low'?'performance':'balanced';$('quality').onchange=e=>{quality=e.target.value;put('mw-quality',quality);if(world)world.quality=quality};for(let [id,k] of [['fov','fov'],['height','cameraHeight'],['distance','cameraDistance'],['speed','speed']])$(id).oninput=e=>{if(world)world[k]=+e.target.value};for(let k of ['master','music','effects','ambient'])$('audio-'+k).oninput=e=>{audio[k]=+e.target.value;if(audio.out)audio.out.gain.value=audio.master};$('mute').onclick=()=>{audio.enabled=!audio.enabled;if(audio.out)audio.out.gain.value=audio.enabled?audio.master:0;if(audio.enabled)audio.start();showSettings()}}
+const $ = (s) => (s.startsWith('#') || s.startsWith('.') ? document.querySelector(s) : document.getElementById(s) || document.querySelector(s));
 
-function showHelp(){showPanel('help',head('How to shop')+`<table class="help-table"><tr><td>W / A / S / D or arrows</td><td>Walk</td></tr><tr><td>Drag on the scene</td><td>Look around</td></tr><tr><td>Click a product / E</td><td>Inspect</td></tr><tr><td>F</td><td>Pick aimed product</td></tr><tr><td>Q</td><td>Remove last selected item</td></tr><tr><td>C</td><td>Switch camera</td></tr><tr><td>Esc</td><td>Close / pause</td></tr><tr><td>Search → Walk to shelf</td><td>Automatic route</td></tr></table><p class="small">On mobile use the joystick, drag the view and tap products.</p>`)}
-async function refreshCatalog(){let c=await api('catalog');for(let p of c.products){let old=item(p.id);if(old){Object.assign(old,p)}}renderBrowse()}
-async function act(a,id){switch(a){case'return-trolley':requestReturn();break;case'abandon-return':if(!world?.trolley)break;cart={};checkoutKey=null;update();beginReturn();break;case'close':close();break;case'add':add(id);break;case'minus':add(id,-1);break;case'remove':delete cart[id];checkoutKey=null;update();break;case'empty':cart={};checkoutKey=null;update();break;case'product':$('search-results').hidden=true;showProduct(id);break;case'pick':add(id);close();break;case'guide':guide(id);break;case'mode':setMode(id);break;case'modes':showModes();break;case'checkout':if(!totalCount()){toast('Your trolley is empty');break}if(world?.active){close();world.guideCheckout(true);$('route-banner').textContent='→ Heading to staffed checkout';$('route-banner').hidden=false;}else showCheckout();break;case'account':showAccount();break;case'logout':try{await api('logout','POST')}catch{}auth=null;wishlist=[];put('mw-auth',null);close();toast('Signed out');break;case'wish':if(!auth){showLogin();break}try{wishlist=await api('wishlist','POST',{id});showProduct(id)}catch(e){toast(e.message)}break;case'wishlist':showPanel('wishlist',head('Your favourites')+(wishlist.length?wishlist.map(id=>item(id)).filter(Boolean).map(p=>`<div class="cart-row">${img(p)}<div class="details">${esc(p.name)}</div><button class="primary" data-action="add" data-id="${p.id}">Add</button></div>`).join(''):'<p class="small">No favourites saved yet.</p>'),true);break;case'reorder':{let o=window.lastOrders?.find(o=>o.id===id);if(o){for(let l of o.lines)add(l.id,l.quantity);showCart()}break}}}
-async function init(){let c=await api('catalog');products=c.products;sections=c.sections;let a=makeArt(products,sections);art=a.art;try{world=new World($('scene'),products,sections,a.atlas);world.quality=quality;world.cart=cart;world.trolley=get('hm-held-trolley',false)===true;if(world.trolley)Object.assign(world.pos,{x:RETURN_STATION.x,z:RETURN_STATION.z-1,yaw:0});syncTrolleyButton();world.onBoundary=msg=>{if(!lastBoundary||performance.now()-lastBoundary>1800){lastBoundary=performance.now();toast(msg)}};world.onRouteBlocked=()=>{$('route-banner').hidden=true;returning=false;toast('Route blocked. Continue on foot using the movement controls.')};world.onReturn=()=>{if(returning)finishReturn();else{$('route-banner').hidden=true;toast('Press Take trolley to collect a trolley.')}};world.onPick=id=>currentPanel==='billing'?scanOne(id):showProduct(id);world.onFrame=interaction;world.onArrive=id=>{$('route-banner').hidden=true;showProduct(id)};world.onCheckout=()=>{$('route-banner').hidden=true;startBilling()};window.marketwalkWorld=world}catch(e){console.warn(e);$('enter').disabled=true;$('enter').textContent='3D unavailable';$('world').style.background='#63816d'}if(auth)try{await api('me');wishlist=await api('wishlist')}catch{auth=null;put('mw-auth',null)}$('category-filter').insertAdjacentHTML('beforeend',sections.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(''));$('brand-filter').insertAdjacentHTML('beforeend',[...new Set(products.map(p=>p.brand))].sort().map(b=>`<option>${esc(b)}</option>`).join(''));ready=true;update();renderBrowse()}
-$('enter').onclick=()=>setMode(mode==='third'?'third':'first');$('quick').onclick=()=>setMode('quick');$('return-3d').onclick=()=>setMode('first');$('mode').onclick=showModes;$('account').onclick=showAccount;$('cart-button').onclick=showCart;$('take-trolley').onclick=take;$('checkout-short').onclick=()=>{audio.start();if(!totalCount())return toast('Your trolley is empty');if(world&&world.active){world.guideCheckout(true);$('route-banner').textContent='→ Heading to checkout';$('route-banner').hidden=false}else showCheckout()};$('map-toggle').onclick=()=>$('map-card').hidden=!$('map-card').hidden;$('settings').onclick=showSettings;$('help').onclick=showHelp;$('overlay').onclick=close;$('search').oninput=showResults;$('search').onfocus=showResults;for(let id of ['category-filter','brand-filter','price-filter','offer-filter','stock-filter','browse-search'])$(id).addEventListener(id==='browse-search'?'input':'change',renderBrowse);$('mobile-interact').onclick=()=>selected?showProduct(selected):take();
-document.addEventListener('click',e=>{let el=e.target.closest('[data-action]');if(el&&!el.disabled)act(el.dataset.action,el.dataset.id);if(!e.target.closest('.search-wrap'))$('search-results').hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(currentPanel)close();else showHelp();return}if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){if(e.key==='Enter'&&document.activeElement===$('search')){let p=search($('search').value,1)[0];if(p)guide(p.id)}return}if(e.repeat||currentPanel)return;if(e.key==='/'){e.preventDefault();$('search').focus()}if(e.key.toLowerCase()==='c'&&world&&world.active)setMode(mode==='first'?'third':'first');if(e.key.toLowerCase()==='e'&&world?.active){if(selected)showProduct(selected);else take()}if(e.key.toLowerCase()==='f'&&selected&&world?.active)add(selected);if(e.key.toLowerCase()==='q'&&world?.active){let id=selected||Object.keys(cart).at(-1);if(id&&cart[id])add(id,-1)}if(e.key==='Enter'&&document.activeElement?.dataset.action)document.activeElement.click()});
-let joystick=$('joystick');function joy(e){if(!world)return;let r=joystick.getBoundingClientRect(),x=clamp((e.clientX-r.left-r.width/2)/35,-1,1),y=clamp((e.clientY-r.top-r.height/2)/35,-1,1);world.joy=[x,y];$('joystick-knob').style.transform=`translate(${x*30}px,${y*30}px)`}joystick.onpointerdown=e=>{joystick.setPointerCapture(e.pointerId);joy(e)};joystick.onpointermove=e=>{if(joystick.hasPointerCapture(e.pointerId))joy(e)};joystick.onpointerup=joystick.onpointercancel=()=>{if(world)world.joy=[0,0];$('joystick-knob').style.transform='none'};
-setInterval(async()=>{if(!world?.active||presenceBusy)return;presenceBusy=true;try{let p=world.pos,r=await api('presence','POST',{id:peerId,x:p.x,z:p.z,yaw:p.yaw,walking:Object.values(world.keys).some(Boolean)||world.auto,trolley:world.trolley});world.peers=r.peers}catch{}finally{presenceBusy=false}},900);
-init().catch(e=>{console.error(e);toast('Could not load the store. Restart the local server.');$('enter').disabled=$('quick').disabled=true});
+let currentPanel = 'mall';
+
+const I18N = {
+  en: {
+    floor1: 'Floor 1 • Hypermarket',
+    floor2: 'Floor 2 • Fashion & Lifestyle',
+    floor3: 'Floor 3 • Tech, Food Court & CinePlex',
+    takeTrolley: 'Take / Return Trolley [T]',
+    returnTrolley: 'Return Trolley [T]',
+    checkout: 'Billing [E]',
+    directory: 'Directory',
+    cart: 'Cart',
+  },
+  ta: {
+    floor1: 'தளம் 1 • ஹைப்பர் மார்க்கெட்',
+    floor2: 'தளம் 2 • ஆடை & ஃபேஷன்',
+    floor3: 'தளம் 3 • டெக், உணவு & சினிமா',
+    takeTrolley: 'டிராலி எடு / திருப்பு [T]',
+    returnTrolley: 'டிராலி திருப்பு [T]',
+    checkout: 'பில்லிங் [E]',
+    directory: 'வழிகாட்டி',
+    cart: 'வண்டி',
+  },
+  hi: {
+    floor1: 'मंज़िल 1 • हाइपरमार्केट',
+    floor2: 'मंज़िल 2 • फ़ैशन और लाइफ़स्टाइल',
+    floor3: 'मंज़िल 3 • टेक, फूड कोर्ट और सिनेमा',
+    takeTrolley: 'ट्रॉली लें / लौटाएं [T]',
+    returnTrolley: 'ट्रॉली लौटाएं [T]',
+    checkout: 'बिलिंग [E]',
+    directory: 'डायरेक्टरी',
+    cart: 'कार्ट',
+  },
+};
+
+const state = {
+  catalog: { sections: [], products: [], mallSections: [], mallProducts: [] },
+  allItems: [],
+  cart: [],
+  user: null,
+  token: localStorage.getItem('hm_token') || '',
+  presenceId: localStorage.getItem('hm_pid') || (localStorage.setItem('hm_pid', crypto.randomUUID()), localStorage.getItem('hm_pid')),
+  lang: localStorage.getItem('hm_lang') || 'en',
+  quality: localStorage.getItem('hm_quality') || detectRecommendedPreset(),
+  autoPerf: localStorage.getItem('hm_autoperf') !== '0',
+  mapFloor: 1,
+  world: null,
+  billing: null,
+};
+
+const toast = (msg, err = false) => {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = err ? 'toast error' : 'toast';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.add('hidden'), 3400);
+};
+
+async function api(path, optsOrMethod = {}, bodyData = null) {
+  const url = path.startsWith('/') ? path : `/api/${path}`;
+  const opts = typeof optsOrMethod === 'string'
+    ? { method: optsOrMethod, body: bodyData ? JSON.stringify(bodyData) : undefined }
+    : optsOrMethod;
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  const res = await fetch(url, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function floorLabel(f) {
+  const dict = I18N[state.lang] || I18N.en;
+  return f === 3 ? dict.floor3 : f === 2 ? dict.floor2 : dict.floor1;
+}
+
+function applyLangUI() {
+  const dict = I18N[state.lang] || I18N.en;
+  const f = state.world?.pos?.floor || 1;
+  $('#floor-pill').textContent = floorLabel(f);
+  $('#directory-btn').textContent = dict.directory;
+  $('#take-trolley').textContent = state.world?.hasTrolley ? dict.returnTrolley : dict.takeTrolley;
+  $('#checkout-short').textContent = dict.checkout;
+}
+
+function itemName(p) {
+  if (state.lang === 'ta' && p.nameTa) return p.nameTa;
+  if (state.lang === 'hi' && p.nameHi) return p.nameHi;
+  return p.name;
+}
+
+function updateCartBadge() {
+  const count = state.cart.reduce((s, l) => s + l.quantity, 0);
+  $('#cart-count').textContent = String(count);
+}
+
+function addCart(product, variant = {}) {
+  const key = `${product.id}:${variant.size || ''}:${variant.color || ''}`;
+  const existing = state.cart.find((c) => c.key === key);
+  if (existing) existing.quantity += 1;
+  else {
+    state.cart.push({
+      key,
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      floor: product.floor || 1,
+      size: variant.size || null,
+      color: variant.color || null,
+      quantity: 1,
+    });
+  }
+  updateCartBadge();
+  toast(`Added ${product.name} to cart`);
+}
+
+function openModal(html, type = 'modal') {
+  const isBilling = type === true || type === 'billing';
+  currentPanel = isBilling ? 'billing' : 'modal';
+  if ($('overlay')) $('overlay').hidden=type==='billing';
+  document.body.classList.toggle('billing-active', isBilling);
+  $('#modal-content').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+}
+
+function closeModal() {
+  currentPanel = 'mall';
+  if ($('overlay')) $('overlay').hidden = false;
+  document.body.classList.remove('billing-active');
+  $('#modal').classList.add('hidden');
+  state.world?.endBilling?.();
+}
+
+function showProduct(p) {
+  if (typeof p === 'string') p = state.allItems.find((x) => x.id === p);
+  if (!p) return;
+  const sizeHtml = p.sizes?.length
+    ? `<label style="display:block;margin:8px 0">Size: <select id="p-size">${p.sizes.map((s) => `<option>${s}</option>`).join('')}</select></label>`
+    : '';
+  const colorHtml = p.colors?.length
+    ? `<label style="display:block;margin:8px 0">Color: <select id="p-color">${p.colors.map((c) => `<option>${c}</option>`).join('')}</select></label>`
+    : '';
+  const specsHtml = p.specs ? `<p style="color:#9eb0c7;font-size:13px;margin:8px 0">Specs: ${p.specs}</p>` : '';
+  const demoNote = p.demoOnly
+    ? `<div style="background:#2b1c10;border:1px solid #f59e0b;padding:8px;border-radius:8px;font-size:12px;margin:8px 0;color:#fde68a">Interactive Mall Demonstration: simulated pass/order booking preview.</div>`
+    : '';
+
+  openModal(`
+    <h2 style="margin-bottom:6px">${itemName(p)}</h2>
+    <p style="color:#9eb0c7;font-size:13px">${p.brand} • ${p.department} • Floor ${p.floor || 1}</p>
+    <p style="font-size:20px;font-weight:800;color:#f59e0b;margin:10px 0">Rs. ${p.price} <span style="font-size:13px;color:#64748b;text-decoration:line-through">Rs. ${p.mrp || p.price}</span></p>
+    ${specsHtml}${demoNote}${sizeHtml}${colorHtml}
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button id="m-add" class="btn-primary">Add to Cart</button>
+      <button id="m-guide" class="btn-chip">Guide Me (3D)</button>
+      <button id="m-close" class="btn-chip">Close</button>
+    </div>
+  `);
+  $('#m-add').onclick = () => {
+    addCart(p, { size: $('#p-size')?.value, color: $('#p-color')?.value });
+    closeModal();
+  };
+  $('#m-guide').onclick = () => {
+    closeModal();
+    if ((p.floor || 1) !== state.world.pos.floor) state.world.goToFloor(p.floor || 1);
+    state.world.guideTo(p);
+    toast(`Guided to ${p.name} on Floor ${p.floor || 1}`);
+  };
+  $('#m-close').onclick = closeModal;
+}
+
+function showCart() {
+  const total = state.cart.reduce((s, c) => s + c.price * c.quantity, 0);
+  const rows = state.cart.length
+    ? state.cart
+        .map(
+          (c, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08)">
+        <div>
+          <div style="font-weight:700;font-size:13px">${c.name}${c.size ? ` (${c.size})` : ''}</div>
+          <div style="font-size:12px;color:#9eb0c7">Rs. ${c.price} × ${c.quantity}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn-chip" data-dec="${i}">-</button>
+          <button class="btn-chip" data-inc="${i}">+</button>
+        </div>
+      </div>`
+        )
+        .join('')
+    : '<p style="color:#9eb0c7;margin:14px 0">Your cart is empty.</p>';
+
+  $('#drawer-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3>Shopping Cart</h3>
+      <button id="d-close" class="btn-chip">Close</button>
+    </div>
+    ${rows}
+    <div style="margin-top:14px;font-size:16px;font-weight:800">Total: Rs. ${total}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="d-checkout" class="btn-primary" ${state.cart.length ? '' : 'disabled'}>Checkout</button>
+      <button id="d-clear" class="btn-chip">Clear</button>
+    </div>
+  `;
+  $('#drawer').classList.remove('hidden');
+  $('#d-close').onclick = () => $('#drawer').classList.add('hidden');
+  $('#d-clear').onclick = () => { state.cart = []; updateCartBadge(); showCart(); };
+  $('#d-checkout').onclick = () => { $('#drawer').classList.add('hidden'); startBilling(); };
+  $('#drawer-content').querySelectorAll('[data-inc]').forEach((b) => (b.onclick = () => { state.cart[+b.dataset.inc].quantity++; updateCartBadge(); showCart(); }));
+  $('#drawer-content').querySelectorAll('[data-dec]').forEach((b) => (b.onclick = () => {
+    const idx = +b.dataset.dec;
+    if (--state.cart[idx].quantity <= 0) state.cart.splice(idx, 1);
+    updateCartBadge();
+    showCart();
+  }));
+}
+
+function scanOne(id) {
+  if (!state.billing) return;
+  const l = state.billing.next(id);
+  if (l) {
+    state.world?.audio?.playBeep?.();
+    state.billing.finish(l);
+    renderBilling();
+  }
+}
+
+function handleWorldItem(id) {
+  return currentPanel==='billing'?scanOne(id):showProduct(id);
+}
+
+async function startBilling() {
+  if (!state.cart.length) {
+    toast('Add items to your cart before billing.', true);
+    return;
+  }
+  state.world?.startBilling?.(window.devicePixelRatio || 1);
+  state.billing = new Billing(state.cart);
+  const items = state.cart.map((c) => ({ id: c.id, quantity: c.quantity }));
+  state.quote = await api('quote','POST',{ items, fulfillment: 'pickup' }).catch(() => null);
+  renderBilling();
+}
+
+function renderBilling() {
+  const b = state.billing;
+  const rows = b.lines
+    .map(
+      (l) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08)">
+      <div><b>${l.name}</b><br><small style="color:#9eb0c7">Scanned: ${l.scanned} / ${l.quantity}</small></div>
+      <button class="btn-chip" data-scan="${l.id}" ${l.scanned >= l.quantity ? 'disabled' : ''}>Scan Barcode</button>
+    </div>`
+    )
+    .join('');
+
+  openModal(`
+    <h2 style="color:#4ade80;margin-bottom:6px">HyperMart Billing Counter</h2>
+    <p style="font-size:13px;color:#9eb0c7;margin-bottom:10px">Scan every item cleanly or instant-complete order:</p>
+    ${rows}
+    <div style="margin-top:12px;font-size:17px;font-weight:800">Scanned Total: Rs. ${b.total} (${b.count}/${b.expected})</div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button id="b-scan-all" class="btn-chip">Auto-Scan All</button>
+      <button id="b-pay-cod" class="btn-primary">Confirm COD Order</button>
+      <button id="b-close" class="btn-chip">Return to Mall</button>
+    </div>
+  `, 'billing');
+
+  $('#modal-content').querySelectorAll('[data-scan]').forEach((btn) => {
+    btn.onclick = () => scanOne(btn.dataset.scan);
+  });
+  $('#b-scan-all').onclick = () => {
+    for (const l of b.lines) {
+      while (l.scanned < l.quantity) {
+        const cur = b.next(l.id);
+        if (!cur) break;
+        b.finish(cur);
+      }
+    }
+    state.world?.audio?.playBeep?.();
+    renderBilling();
+  };
+  $('#b-pay-cod').onclick = async () => {
+    try {
+      const items = state.cart.map((c) => ({ id: c.id, quantity: c.quantity }));
+      const key = 'HM-' + crypto.randomUUID();
+      const order = await api('orders','POST',{ items, key, payment: 'cod', fulfillment: 'pickup', slot: '12:00–15:00' });
+      state.cart = [];
+      updateCartBadge();
+      closeModal();
+      toast(`Order ${order.id || 'confirmed'} placed!`);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  };
+  $('#b-close').onclick = closeModal;
+}
+
+function showDirectory() {
+  const curF = state.world?.pos?.floor || 1;
+  openModal(`
+    <h2 style="margin-bottom:8px">HyperMart 3D • Mall Directory</h2>
+    <p style="font-size:13px;color:#9eb0c7;margin-bottom:12px">You are currently on <b>Floor ${curF}</b>. Select a floor or call a Passenger Glass Lift:</p>
+    <div style="display:grid;gap:10px">
+      <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#16233a">
+        <b>Floor 1 (Ground) — Indian Hypermarket &amp; Groceries</b>
+        <p style="font-size:12px;color:#9eb0c7;margin:4px 0">16 Aisles • Aavin/Amul Dairy, Spices, Rice, Pulses, Snacks, Billing &amp; Trolley Bay</p>
+        <button class="btn-primary" data-go-floor="1">Go to Floor 1</button>
+      </div>
+      <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#16233a">
+        <b>Floor 2 — Fashion, Silks &amp; Lifestyle Showrooms</b>
+        <p style="font-size:12px;color:#9eb0c7;margin:4px 0">Vasthra Silks, Metro Menswear, Kaveri Women &amp; Kids, Aura Watches/Footwear, Trial Rooms</p>
+        <button class="btn-primary" data-go-floor="2">Go to Floor 2</button>
+      </div>
+      <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#16233a">
+        <b>Floor 3 — TechZone Electronics, Food Court &amp; CinePlex Multiplex</b>
+        <p style="font-size:12px;color:#9eb0c7;margin:4px 0">Laptops, 4K OLED TVs, Home Appliances, Dakshin Food Court (Demo) &amp; CinePlex Arcade (Demo)</p>
+        <button class="btn-primary" data-go-floor="3">Go to Floor 3</button>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button id="dir-call-lift" class="btn-chip">Call West Lift to Me</button>
+      <button id="dir-close" class="btn-chip">Close</button>
+    </div>
+  `);
+  $('#modal-content').querySelectorAll('[data-go-floor]').forEach((btn) => {
+    btn.onclick = () => {
+      state.world?.goToFloor?.(+btn.dataset.goFloor);
+      closeModal();
+    };
+  });
+  $('#dir-call-lift').onclick = () => {
+    state.world?.callLift?.('lift-west', state.world?.pos?.floor || 1);
+    closeModal();
+  };
+  $('#dir-close').onclick = closeModal;
+}
+
+function showLiftPanel(liftId, currentFloor) {
+  openModal(`
+    <h2 style="margin-bottom:6px">${liftId === 'lift-east' ? 'East' : 'West'} Panoramic Glass Lift</h2>
+    <p style="font-size:13px;color:#9eb0c7;margin-bottom:12px">Currently at Floor ${currentFloor}. Choose destination floor (Trolleys permitted):</p>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <button class="btn-primary btn-lg" data-lift-f="1">F1 • Hypermarket</button>
+      <button class="btn-primary btn-lg" data-lift-f="2">F2 • Fashion</button>
+      <button class="btn-primary btn-lg" data-lift-f="3">F3 • Tech &amp; CinePlex</button>
+    </div>
+    <button id="lp-close" class="btn-chip">Close</button>
+  `);
+  $('#modal-content').querySelectorAll('[data-lift-f]').forEach((btn) => {
+    btn.onclick = () => {
+      state.world?.callLift?.(liftId, +btn.dataset.liftF);
+      closeModal();
+    };
+  });
+  $('#lp-close').onclick = closeModal;
+}
+
+function showSettings() {
+  const rec = detectRecommendedPreset();
+  const recLabel = PRESETS[rec]?.label || 'Balanced';
+  const opts = Object.entries(PRESETS)
+    .map(([k, v]) => `<option value="${k}" ${state.quality === k ? 'selected' : ''}>${v.label} (Scale ${v.scale}x • ${v.shadows ? 'Shadows On' : 'Shadows Off'})</option>`)
+    .join('');
+
+  openModal(`
+    <h2 style="margin-bottom:6px">Graphics &amp; Performance Settings</h2>
+    <p style="font-size:12.5px;color:#38bdf8;margin-bottom:12px">Recommended for this device: <b>${recLabel}</b></p>
+    <label style="display:block;margin-bottom:10px">Quality Preset:
+      <select id="s-quality" style="width:100%;margin-top:6px;padding:8px;background:#18263d;color:#fff;border:1px solid var(--border);border-radius:8px">${opts}</select>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px">
+      <input id="s-auto" type="checkbox" ${state.autoPerf ? 'checked' : ''}> Auto Performance (step down graphics if FPS drops below 22 FPS on low-power laptops)
+    </label>
+    <div style="display:flex;gap:8px">
+      <button id="s-save" class="btn-primary">Apply</button>
+      <button id="s-close" class="btn-chip">Close</button>
+    </div>
+  `);
+  $('#s-save').onclick = () => {
+    state.quality = $('#s-quality').value;
+    state.autoPerf = $('#s-auto').checked;
+    localStorage.setItem('hm_quality', state.quality);
+    localStorage.setItem('hm_autoperf', state.autoPerf ? '1' : '0');
+    state.world?.setQuality?.(state.quality, state.autoPerf);
+    closeModal();
+    toast(`Graphics set to ${settingsFor(state.quality).label}`);
+  };
+  $('#s-close').onclick = closeModal;
+}
+
+function showLogin() {
+  openModal(`
+    <h2 style="margin-bottom:10px">${state.user ? 'Account' : 'Sign In to HyperMart'}</h2>
+    ${
+      state.user
+        ? `<p>Signed in as <b>${state.user.name || state.user.email}</b></p><button id="u-out" class="btn-chip" style="margin-top:12px">Sign Out</button>`
+        : `<input id="l-email" type="email" placeholder="Email" value="demo@hypermart.in" style="width:100%;padding:8px;margin-bottom:8px;background:#18263d;color:#fff;border:1px solid var(--border);border-radius:8px">
+           <input id="l-pass" type="password" placeholder="Password" value="hypermart123" style="width:100%;padding:8px;margin-bottom:10px;background:#18263d;color:#fff;border:1px solid var(--border);border-radius:8px">
+           <div style="display:flex;gap:8px"><button id="l-in" class="btn-primary">Sign In</button><button id="l-reg" class="btn-chip">Quick Register</button></div>`
+    }
+    <button id="l-close" class="btn-chip" style="margin-top:12px">Close</button>
+  `);
+  if ($('#l-in')) {
+    $('#l-in').onclick = async () => {
+      try {
+        const res = await api('/api/login', { method: 'POST', body: JSON.stringify({ email: $('#l-email').value, password: $('#l-pass').value }) });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem('hm_token', state.token);
+        $('#account').textContent = res.user.name || 'Account';
+        closeModal();
+        toast(`Welcome ${res.user.name}!`);
+      } catch (err) { toast(err.message, true); }
+    };
+  }
+  if ($('#l-reg')) {
+    $('#l-reg').onclick = async () => {
+      try {
+        const res = await api('/api/register', { method: 'POST', body: JSON.stringify({ name: 'Mall Shopper', email: $('#l-email').value, password: $('#l-pass').value }) });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem('hm_token', state.token);
+        $('#account').textContent = res.user.name || 'Account';
+        closeModal();
+        toast('Account created!');
+      } catch (err) { toast(err.message, true); }
+    };
+  }
+  if ($('#u-out')) {
+    $('#u-out').onclick = () => { state.token = ''; state.user = null; localStorage.removeItem('hm_token'); $('#account').textContent = 'Sign In'; closeModal(); };
+  }
+  $('#l-close').onclick = closeModal;
+}
+
+function renderBrowse() {
+  const q = ($('#browse-search').value || '').toLowerCase();
+  const cat = $('#category-filter').value;
+  const brand = $('#brand-filter').value;
+  const items = state.allItems.filter((p) => {
+    if (cat && p.department !== cat) return false;
+    if (brand && p.brand !== brand) return false;
+    if (q && !`${p.name} ${p.brand} ${p.department}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('#product-grid').innerHTML = items
+    .map(
+      (p) => `
+    <article class="p-card">
+      <div class="p-floor">Floor ${p.floor || 1} • ${p.department}</div>
+      <div class="p-title">${itemName(p)}</div>
+      <div class="p-sub">${p.brand} • ${p.unit || ''}</div>
+      <div class="p-price">Rs. ${p.price}</div>
+      <div class="p-btns">
+        <button class="btn-primary" data-b-add="${p.id}">Add</button>
+        <button class="btn-chip" data-b-view="${p.id}">View</button>
+      </div>
+    </article>`
+    )
+    .join('');
+  $('#product-grid').querySelectorAll('[data-b-add]').forEach((b) => (b.onclick = () => addCart(state.allItems.find((x) => x.id === b.dataset.bAdd))));
+  $('#product-grid').querySelectorAll('[data-b-view]').forEach((b) => (b.onclick = () => showProduct(state.allItems.find((x) => x.id === b.dataset.bView))));
+}
+
+function drawMinimap() {
+  const c = $('#map');
+  if (!c) return;
+  const g = c.getContext('2d');
+  const f = state.mapFloor || state.world?.pos?.floor || 1;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#0d1626';
+  g.fillRect(0, 0, c.width, c.height);
+
+  const mapX = (wx) => 110 + wx * 3.8;
+  const mapZ = (wz) => 110 + wz * 3.6;
+
+  // Floor layout outline
+  g.strokeStyle = '#334155';
+  g.lineWidth = 2;
+  g.strokeRect(mapX(-21), mapZ(-25), 42 * 3.8, 46 * 3.6);
+
+  if (f === 1) {
+    g.fillStyle = '#1e3a5f';
+    for (const s of state.catalog.sections || []) {
+      g.fillRect(mapX(s.x) - 10, mapZ(s.z) - 3, 20, 6);
+    }
+    g.fillStyle = '#22c55e';
+    g.fillRect(mapX(6.2) - 8, mapZ(16.4) - 4, 34, 8);
+  } else {
+    // Atrium void outline
+    g.strokeStyle = '#f59e0b';
+    g.strokeRect(mapX(-8.5), mapZ(-13.5), 17 * 3.8, 23 * 3.6);
+  }
+
+  // Elevators
+  g.fillStyle = '#38bdf8';
+  g.fillRect(mapX(-10.5) - 4, mapZ(-15.2) - 4, 8, 8);
+  g.fillRect(mapX(10.5) - 4, mapZ(-15.2) - 4, 8, 8);
+
+  // Player dot
+  const p = state.world?.pos;
+  if (p) {
+    g.fillStyle = f === p.floor ? '#f59e0b' : '#94a3b8';
+    g.beginPath();
+    g.arc(mapX(p.x), mapZ(p.z), 5, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
+async function init() {
+  try {
+    const cat = await api('/api/catalog');
+    state.catalog = cat;
+    state.allItems = [...(cat.products || []), ...(cat.mallProducts || [])];
+
+    const deps = [...new Set(state.allItems.map((p) => p.department))];
+    $('#category-filter').innerHTML += deps.map((d) => `<option>${d}</option>`).join('');
+    const brands = [...new Set(state.allItems.map((p) => p.brand))];
+    $('#brand-filter').innerHTML += brands.map((b) => `<option>${b}</option>`).join('');
+  } catch (err) {
+    toast(`Catalog load error: ${err.message}`, true);
+  }
+
+  state.world = new World($('#scene'), state.catalog, {
+    quality: state.quality,
+    autoPerformance: state.autoPerf,
+    lang: state.lang,
+    onNotice: (msg, err) => toast(msg, err),
+    onFloorChange: (f) => {
+      state.mapFloor = f;
+      $('#map-floor').textContent = `Floor ${f} Map`;
+      document.querySelectorAll('.mf-btn').forEach((b) => b.classList.toggle('active', +b.dataset.mapFloor === f));
+      applyLangUI();
+    },
+    onInteract: (ev) => {
+      if (ev.type === 'product') showProduct(ev.product);
+      else if (ev.type === 'checkout') startBilling();
+      else if (ev.type === 'lift-panel') showLiftPanel(ev.liftId, ev.currentFloor);
+    },
+    onStats: (st) => {
+      $('#fps-pill').textContent = `${st.fps} FPS • F${st.floor} • ${st.drawCalls} dc`;
+      const z = zoneAt(state.world.pos.x, state.world.pos.z, st.floor);
+      $('#location-name').textContent = floorLabel(st.floor);
+      $('#location-detail').textContent = `Zone: ${z} • Preset: ${settingsFor(st.preset).label}`;
+      applyLangUI();
+      drawMinimap();
+
+      const prompt = state.world.nearestPrompt;
+      if (prompt) {
+        $('#interaction').textContent = prompt.label;
+        $('#interaction').classList.remove('hidden');
+      } else {
+        $('#interaction').classList.add('hidden');
+      }
+    },
+  });
+
+  window.__world = state.world;
+  await state.world.init();
+  $('#lang-select').value = state.lang;
+  applyLangUI();
+
+  $('#enter').onclick = () => $('#welcome').classList.add('hidden');
+  $('#quick').onclick = () => { $('#welcome').classList.add('hidden'); $('#world').classList.add('hidden'); $('#browse').classList.remove('hidden'); renderBrowse(); };
+  $('#mode').onclick = () => {
+    const showBrowse = $('#browse').classList.contains('hidden');
+    $('#browse').classList.toggle('hidden', !showBrowse);
+    $('#world').classList.toggle('hidden', showBrowse);
+    if (showBrowse) renderBrowse();
+  };
+  $('#return-3d').onclick = () => { $('#browse').classList.add('hidden'); $('#world').classList.remove('hidden'); };
+  $('#cart-button').onclick = showCart;
+  $('#checkout-short').onclick = startBilling;
+  const pushPresence = () => {
+    if (!state.world) return Promise.resolve();
+    return api('/api/presence', {
+      method: 'POST',
+      body: JSON.stringify({
+        id: state.presenceId,
+        x: Number(state.world.pos.x.toFixed(2)),
+        z: Number(state.world.pos.z.toFixed(2)),
+        floor: state.world.pos.floor,
+        yaw: Number(state.world.pos.yaw.toFixed(2)),
+        trolley: state.world.hasTrolley,
+      }),
+    })
+      .then((res) => state.world.syncPeers(res.peers || []))
+      .catch(() => {});
+  };
+
+  $('#take-trolley').onclick = () => { state.world.toggleTrolley(); applyLangUI(); pushPresence(); };
+  $('#call-lift-btn').onclick = () => state.world.callLift('lift-west', state.world.pos.floor);
+  $('#directory-btn').onclick = showDirectory;
+  $('#floor-pill').onclick = showDirectory;
+  $('#settings').onclick = showSettings;
+  $('#account').onclick = showLogin;
+  $('#help').onclick = () => $('#welcome').classList.remove('hidden');
+  $('#map-toggle').onclick = () => $('#map-card').classList.toggle('hidden');
+  $('#interaction').onclick = () => state.world.triggerPrimaryAction();
+  $('#lang-select').onchange = (e) => {
+    state.lang = e.target.value;
+    localStorage.setItem('hm_lang', state.lang);
+    state.world.setLanguage(state.lang);
+    applyLangUI();
+  };
+  document.querySelectorAll('.mf-btn').forEach((b) => {
+    b.onclick = () => {
+      state.mapFloor = +b.dataset.mapFloor;
+      $('#map-floor').textContent = `Floor ${state.mapFloor} Map`;
+      document.querySelectorAll('.mf-btn').forEach((x) => x.classList.toggle('active', x === b));
+      drawMinimap();
+    };
+  });
+
+  $('#search').oninput = (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return $('#search-results').classList.add('hidden');
+    const matches = state.allItems.filter((p) => `${p.name} ${p.brand} ${p.department}`.toLowerCase().includes(q)).slice(0, 8);
+    $('#search-results').innerHTML = matches.length
+      ? matches.map((p) => `<div class="sr-item" data-sr="${p.id}"><span>${itemName(p)} <small style="color:#38bdf8">(F${p.floor || 1})</small></span><b>Rs. ${p.price}</b></div>`).join('')
+      : '<div class="sr-item">No matches</div>';
+    $('#search-results').classList.remove('hidden');
+    $('#search-results').querySelectorAll('[data-sr]').forEach((el) => {
+      el.onclick = () => {
+        $('#search-results').classList.add('hidden');
+        showProduct(state.allItems.find((p) => p.id === el.dataset.sr));
+      };
+    });
+  };
+  $('#browse-search').oninput = renderBrowse;
+  $('#category-filter').onchange = renderBrowse;
+  $('#brand-filter').onchange = renderBrowse;
+  $('#mobile-interact').onclick = () => state.world.triggerPrimaryAction();
+
+  setInterval(pushPresence, 4000);
+}
+
+init();
