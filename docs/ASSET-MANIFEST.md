@@ -1,6 +1,6 @@
-# HyperMart 3D v5.0 — Asset & Licensing Manifest
+# HyperMart 3D v6.0 — Asset & Licensing Manifest
 
-All V4 PBR textures (`asphalt_02`, `concrete_pavers_02`, `floor_tiles_04`, `brushed_concrete`, `american_walnut_veneer`, `blue_metal_plate`, `grey_cartago_01` — CC0, Poly Haven / ambientCG) and botanical/store props (`anthurium_botany_01`, `calathea_orbifolia_01`, `fern_02`, `trolley.glb`) are preserved and texture-optimized (`<=1024px`, 16.26 MB saved).
+All V4 PBR textures (`asphalt_02`, `concrete_pavers_02`, `floor_tiles_04`, `brushed_concrete`, `american_walnut_veneer`, `blue_metal_plate`, `grey_cartago_01` — CC0, Poly Haven / ambientCG), Mixamo skeletal rig (`Soldier.glb` / `characters.json`), 11 sculpted supermarket packaging templates (`tpl_*.glb`), V4 produce & prop GLBs (`food_apple_01.glb`, `bananas.glb`, `avocado.glb`, `strawberry_chocolate_cake.glb`, `anthurium_botany_01.glb`, `calathea_orbifolia_01.glb`, `fern_02.glb`, `trolley.glb`, `scanner_gun.glb`, `shopping_bag.glb`, `WetFloorSign_01.glb`), and the 6 V6 multi-floor showroom GLBs below are integrated and verified.
 
 ## V5 Original Procedural GLB Assets (`scripts/build-v5-assets.mjs` — Project-Owned Original Assets, MIT/Apache compatible)
 - `public/assets/vehicles/indian_hatchback.glb` (47.0 KB): Watertight `-Z`-forward Indian hatchback with embedded RHD `Driver`, rotating wheels, steering pivots, headlights, taillights, and turn indicators.
@@ -20,3 +20,11 @@ All V4 PBR textures (`asphalt_02`, `concrete_pavers_02`, `floor_tiles_04`, `brus
 - `public/assets/models/tv_display.glb` (4.3 KB): Floor 3 HomePlus 4K OLED display unit.
 - `public/assets/models/appliance_washer.glb` (5.3 KB): Floor 3 front-load appliance showcase unit.
 - `public/assets/models/arcade_cabinet.glb` (4.4 KB): Floor 3 CinePlex arcade unit.
+
+## V6 Detailed Multi-Floor Showroom GLB Assets (`scripts/build-v6-mall-assets.mjs` — Project-Owned Original Assets, MIT/Apache compatible)
+- `public/assets/models/clothing_rack_detailed.glb` (31.4 KB): Floor 2 brass & wood garment rack populated with multi-color hanging shirts on hangers.
+- `public/assets/models/saree_folded_table.glb` (19.0 KB): Floor 2 retail display table stocked with folded silk saree & apparel stacks.
+- `public/assets/models/footwear_rack.glb` (25.0 KB): Floor 2 tiered sneaker, shoe, and lifestyle display rack.
+- `public/assets/models/electronics_table.glb` (30.9 KB): Floor 3 TechZone showroom table with open angled laptops, trackpads, and smartphones on stands.
+- `public/assets/models/foodcourt_dining.glb` (40.2 KB): Floor 3 Dakshin Food Court table, 4 chairs, serving trays, plates, and cups.
+- `public/assets/models/cinema_lounge.glb` (12.0 KB): Floor 3 CinePlex velvet seating sofa flanked by brass barrier stanchions.

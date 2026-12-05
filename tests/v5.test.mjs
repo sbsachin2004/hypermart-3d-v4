@@ -69,6 +69,9 @@ test('V5 PhysicsWorld enforces floor collision, closed elevator doors, lift trav
   assert.equal(lift.carFloor, 2);
   assert(lift.doorOpen >= 0.72);
   assert(!pw.doorBlocked(2, -10.5, -14.0, 0.35));
+  // Even after waiting 10 seconds inside the arrived lift, door safety sensor keeps doors open for exit
+  for (let i = 0; i < 200; i++) pw.updateLifts(0.05, player);
+  assert(lift.doorOpen >= 0.9, 'Lift door must stay open while passenger is inside');
 
   // Escalator carries pedestrian up smoothly from Floor 1 -> Floor 2
   const escRider = { x: -4.0, y: 0, z: -15.0, floor: 1, inStairs: false, stairBaseFloor: 1 };

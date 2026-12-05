@@ -36,8 +36,8 @@ export class PhysicsWorld {
       const sz = (Math.floor(i / 4) - 1.5) * 8;
       this.addBox(1, sx - 2.65, sx + 2.65, sz - 0.72, sz + 0.72, 'shelf');
     }
-    for (const cx of [6.2, 10.4, 14.6]) {
-      this.addBox(1, cx - 1.25, cx + 1.25, 14.9, 17.9, 'checkout');
+    for (const cx of [6, 10, 14]) {
+      this.addBox(1, cx - 1.35, cx + 1.35, 16.8, 18.2, 'checkout');
     }
     // Info desk (front-west lobby) & exterior planters
     this.addBox(1, -15.2, -10.8, 15.8, 17.6, 'desk');
@@ -110,8 +110,9 @@ export class PhysicsWorld {
     const lift = this.lifts.get(id);
     if (!lift) return false;
     const f = Math.max(1, Math.min(3, Math.round(targetFloor)));
-    if (lift.carFloor === f && (lift.state === 'idle' || lift.state === 'hold' || lift.state === 'opening')) {
+    if (lift.carFloor === f && lift.state !== 'moving') {
       lift.state = 'opening';
+      lift.timer = 6.5;
       return true;
     }
     if (!lift.queue.includes(f)) lift.queue.push(f);
@@ -142,16 +143,21 @@ export class PhysicsWorld {
         Math.abs(player.z - lift.z) <= lift.halfD - 0.1 &&
         Math.abs(player.y - lift.carY) < 1.2;
 
+      // Door safety sensor: never trap a passenger inside a parked lift on their current floor
+      if (insideCar && lift.queue.length === 0 && (lift.state === 'idle' || lift.state === 'closing')) {
+        lift.state = 'opening';
+      }
+
       if (lift.state === 'opening') {
         lift.doorOpen = Math.min(1, lift.doorOpen + dt * 1.9);
         if (lift.doorOpen >= 1) {
           lift.state = 'hold';
-          lift.timer = 4.2;
+          lift.timer = 6.5;
           events.push({ type: 'lift-arrived', id: lift.id, floor: lift.carFloor, insideCar });
         }
       } else if (lift.state === 'hold') {
-        lift.timer -= dt;
-        if (lift.timer <= 0) lift.state = lift.queue.length ? 'closing' : 'closing';
+        if (!insideCar || lift.queue.length > 0) lift.timer -= dt;
+        if (lift.timer <= 0) lift.state = 'closing';
       } else if (lift.state === 'closing') {
         lift.doorOpen = Math.max(0, lift.doorOpen - dt * 1.9);
         if (lift.doorOpen <= 0) {

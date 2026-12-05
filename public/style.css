@@ -118,16 +118,18 @@ html, body, #app { width: 100%; height: 100%; overflow: hidden; font-family: var
 .w-keys { list-style: none; display: grid; gap: 6px; font-size: 13px; margin-bottom: 18px; color: #e2e8f0; }
 .w-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.drawer { position: fixed; top: 54px; right: 0; bottom: 0; width: min(390px, 94vw); background: #10192b; border-left: 1px solid var(--border); z-index: 55; padding: 16px; overflow: auto; }
+.drawer { position: fixed; top: 54px; right: 0; bottom: 0; width: min(390px, 94vw); background: #10192b; border-left: 1px solid var(--border); z-index: 55; padding: 16px; overflow: auto; box-shadow: -8px 0 32px rgba(0,0,0,0.45); }
 .toast {
-  position: fixed; bottom: 72px; right: 16px; background: #132238; border: 1px solid var(--accent);
-  color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 65; max-width: 360px;
+  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: #132238; border: 1px solid var(--accent);
+  color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 65; max-width: 420px; text-align: center;
 }
 .toast.error { border-color: var(--red); background: #2d1218; color: #fecaca; }
 
-/* Strict crisp sharp Billing HUD (zero blur during checkout!) */
+/* Strict crisp sharp Billing HUD (zero blur, 3D checkout counter completely visible on left!) */
 body.billing-active #overlay{display:none!important;backdrop-filter:none!important}
-body.billing-active .modal, body.billing-active .overlay { backdrop-filter: none !important; background: rgba(6, 11, 20, 0.88) !important; }
+body.billing-active #map-card { display: none !important; }
+body.billing-active .drawer { background: rgba(15, 24, 40, 0.96); border-left: 2px solid var(--green); }
+body.billing-active .modal, body.billing-active .overlay { backdrop-filter: none !important; background: rgba(6, 11, 20, 0.72) !important; }
 body.billing-active .modal-content { filter: none !important; transform: none !important; border: 2px solid var(--green); }
 
 .mobile-controls { position: absolute; left: 16px; right: 16px; bottom: 64px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }

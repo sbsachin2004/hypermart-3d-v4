@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-12-05T06:13:55.783Z",
+  "environment": "Headless Chromium 1366x768 (SwiftShader software rasterizer)",
+  "startupMs": 18565,
+  "peerCountObserved": 1,
+  "trolleyBasketVerified": {
+    "afterAdd": 3,
+    "afterRemove": 2,
+    "floor2Preserved": 3
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "httpFailures": [],
+  "pageErrors": [],
+  "screenshotsCaptured": 22,
+  "shots": [
+    {
+      "file": "01-night-road.png",
+      "note": "V4 Wet-Puddle Reflective Night Road & Lit Skyline"
+    },
+    {
+      "file": "02-vehicles-traffic.png",
+      "note": "Indian Hatchbacks, SUVs, Auto-Rickshaws & Scooters w/ Riders"
+    },
+    {
+      "file": "03-mall-exterior.png",
+      "note": "V4 Architectural Facade, Canopy, Ad Lightboxes & Upper Mall Floors"
+    },
+    {
+      "file": "04-glass-entrance.png",
+      "note": "Sliding Automatic Glass Doors Opening Into Illuminated Interior"
+    },
+    {
+      "file": "05-supermarket-interior.png",
+      "note": "Floor 1 Ceiling Luminaires, Walnut Slat Wall & Stocked Aisles"
+    },
+    {
+      "file": "06-biscuit-shelves.png",
+      "note": "Biscuits & Snacks Shelves With 18 Sculpted Packages Per SKU"
+    },
+    {
+      "file": "07-indian-packaging.png",
+      "note": "Indian Spices & Masalas Bilingual Signage & Packaging"
+    },
+    {
+      "file": "08-fresh-produce.png",
+      "note": "Fresh Produce Walnut Island With 3D Apples, Bananas & Avocados"
+    },
+    {
+      "file": "09-first-person-trolley.png",
+      "note": "V4 Realistic Sleeves, Wristwatch & Hands Gripping Trolley"
+    },
+    {
+      "file": "10-trolley-selected-products.png",
+      "note": "Physical 3D Milk Bikis, Aavin Milk & Gold Winner Inside Trolley Basket"
+    },
+    {
+      "file": "11-third-person-character.png",
+      "note": "Third-Person Mixamo Shopper Pushing Trolley With Products"
+    },
+    {
+      "file": "20-escalators.png",
+      "note": "Animated Escalators Blocking Trolley With Lift Safety Prompt"
+    },
+    {
+      "file": "19-elevators.png",
+      "note": "West Panoramic Glass Lift on Floor 2 Retaining Trolley Contents"
+    },
+    {
+      "file": "15-floor2-fashion-showroom.png",
+      "note": "Floor 2 Fashion Showrooms: Hanging Shirts, Saree Tables, Footwear & Mannequins"
+    },
+    {
+      "file": "16-floor3-electronics-showroom.png",
+      "note": "Floor 3 TechZone Open Laptops, Smartphones, 4K OLED TVs & Appliances"
+    },
+    {
+      "file": "17-food-court.png",
+      "note": "Floor 3 Dakshin Food Court Dining Sets With Food Trays, Menu & Staff"
+    },
+    {
+      "file": "18-cinema-lobby.png",
+      "note": "Floor 3 CinePlex Multiplex Velvet Lounge, Stanchions, Posters & Arcade"
+    },
+    {
+      "file": "21-staircases.png",
+      "note": "Grand Switchback Staircase With Handrails & Nose Trim"
+    },
+    {
+      "file": "12-manual-unloading.png",
+      "note": "Manual Billing: Product Unloaded From Trolley Onto Conveyor"
+    },
+    {
+      "file": "13-cashier-scanning.png",
+      "note": "Mixamo Cashier Scanning Product Under Red Laser With Live POS Update"
+    },
+    {
+      "file": "14-shopping-bag-packing.png",
+      "note": "All Items Packed Into Kraft Shopping Bag Ready For Final Bill"
+    },
+    {
+      "file": "22-nighttime-mall-exit.png",
+      "note": "Exited Mall Safely After Returning Trolley"
+    }
+  ],
+  "benchmarks": {
+    "performance": {
+      "fps": 10,
+      "onePercentLow": 2,
+      "frameTimeMs": 103.5,
+      "drawCalls": 445,
+      "triangles": 616898,
+      "floor": 1,
+      "mode": "webgl2",
+      "preset": "performance",
+      "autoDowngraded": false
+    },
+    "balanced": {
+      "fps": 13,
+      "onePercentLow": 2,
+      "frameTimeMs": 75.6,
+      "drawCalls": 746,
+      "triangles": 889352,
+      "floor": 1,
+      "mode": "webgl2",
+      "preset": "balanced",
+      "autoDowngraded": false
+    },
+    "high": {
+      "fps": 13,
+      "onePercentLow": 2,
+      "frameTimeMs": 74.4,
+      "drawCalls": 1282,
+      "triangles": 1724640,
+      "floor": 1,
+      "mode": "webgl2",
+      "preset": "high",
+      "autoDowngraded": false
+    }
+  }
+}

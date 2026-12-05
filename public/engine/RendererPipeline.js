@@ -73,7 +73,7 @@ export class RendererPipeline {
     this.renderer.toneMappingExposure = 1.0;
 
     if ('shadowMap' in this.renderer && this.renderer.shadowMap) {
-      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
       this.renderer.shadowMap.autoUpdate = true;
     }
 

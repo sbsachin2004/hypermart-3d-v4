@@ -1,11 +1,11 @@
 import 'dotenv/config';
-import { validatePresence } from './public/zones.js';
+import { validatePresence, trolleyAllowed } from './public/zones.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { randomUUID, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomUUID, randomBytes, createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { products, sections, mallProducts, mallSections } from './catalog.mjs';
 import { razorpayConfigured, createRazorpayOrder, verifyRazorpaySignature } from './lib/payments.mjs';
@@ -45,19 +45,31 @@ const supabase = supabaseEnabled
   ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
   : null;
 
+const BUILD_VERSION = '6.0.0';
+const API_VERSION = '6.0';
 const adminKey = process.env.ADMIN_KEY || randomBytes(15).toString('hex');
+const permitSecret = process.env.SESSION_SECRET || adminKey;
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
+
+const signPermit = (id) => createHmac('sha256', permitSecret).update(id).digest('hex');
+const verifyPermit = (id, sig) => {
+  if (typeof sig !== 'string' || !sig) return false;
+  const expected = signPermit(id);
+  if (sig.length !== expected.length) return false;
+  return timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+};
 
 const json = (res, status, body) => {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'X-HyperMart-Version': BUILD_VERSION,
   });
   res.end(JSON.stringify(body));
 };
-const fail = (status, msg) => { throw Object.assign(new Error(msg), { status }); };
+const fail = (status, msg, extra = null) => { throw Object.assign(new Error(msg), { status, extra }); };
 
 async function body(req) {
   let raw = '';
@@ -173,20 +185,56 @@ async function handle(req, res) {
   const p = url.pathname;
   const m = req.method;
   try {
+    if (p === '/api/version' && m === 'GET') {
+      return json(res, 200, { buildVersion: BUILD_VERSION, apiVersion: API_VERSION, minClientVersion: '6.0.0' });
+    }
     if (p === '/api/presence' && m === 'POST') {
       const b = await body(req);
       const now = Date.now();
       for (const [id, v] of presence) if (now - v.seen > 30 * 60 * 1000) presence.delete(id);
-      if (typeof b.id !== 'string' || !/^[-0-9a-f]{36}$/.test(b.id) || ![b.x, b.z, b.yaw].every(Number.isFinite) || Math.abs(b.x) > 165 || b.z < -130 || b.z > 205 || Math.abs(b.yaw) > 1e6) {
+      if (typeof b.id !== 'string' || !/^[-0-9a-f]{36}$/.test(b.id)) {
         fail(400, 'Invalid presence');
       }
-      if ([...presence.values()].filter((v) => now - v.seen <= 4500).length >= 100 && !presence.has(b.id)) fail(429, 'Local store is full');
+      if (b.leave === true) {
+        presence.delete(b.id);
+        return json(res, 200, { ok: true });
+      }
+      if (![b.x, b.z, b.yaw].every(Number.isFinite) || Math.abs(b.x) > 165 || b.z < -130 || b.z > 205 || Math.abs(b.yaw) > 1e6) {
+        fail(400, 'Invalid presence');
+      }
+      const prev = presence.get(b.id);
+      if ([...presence.values()].filter((v) => now - v.seen <= 4500).length >= 100 && !prev) fail(429, 'Local store is full');
       const floor = [1, 2, 3].includes(b.floor) ? b.floor : 1;
-      const next = { id: b.id, x: b.x, z: b.z, yaw: b.yaw, floor, walking: b.walking === true, trolley: b.trolley === true, seen: now };
-      const violation = validatePresence(presence.get(b.id), next);
-      if (violation) fail(409, violation);
+      const seq = Number.isFinite(b.seq) ? b.seq : 0;
+      if (prev && seq > 0 && (prev.seq || 0) > seq) {
+        return json(res, 200, {
+          peers: [...presence.values()].filter((v) => v.id !== b.id && now - v.seen <= 4500).map(({ seen, seq: _s, ...v }) => v),
+          trolleyPermit: prev.trolley ? signPermit(b.id) : null,
+        });
+      }
+      const next = { id: b.id, x: b.x, z: b.z, yaw: b.yaw, floor, walking: b.walking === true, trolley: b.trolley === true, seen: now, seq };
+      // Stale/restart recovery: if prev was evicted/restarted while client holds a valid HMAC trolleyPermit inside legal bounds
+      let violation = null;
+      if (!prev && next.trolley && trolleyAllowed(next.x, next.z, floor) && verifyPermit(b.id, b.trolleyPermit)) {
+        violation = null;
+      } else {
+        violation = validatePresence(prev, next);
+      }
+      if (violation) {
+        return json(res, 409, {
+          error: violation,
+          code: 'PRESENCE_CONFLICT',
+          authoritative: prev
+            ? { x: prev.x, z: prev.z, floor: prev.floor, trolley: prev.trolley }
+            : { x: 0, z: 18.2, floor: 1, trolley: false },
+        });
+      }
       presence.set(b.id, next);
-      return json(res, 200, { peers: [...presence.values()].filter((v) => v.id !== b.id && now - v.seen <= 4500).map(({ seen, ...v }) => v) });
+      return json(res, 200, {
+        peers: [...presence.values()].filter((v) => v.id !== b.id && now - v.seen <= 4500).map(({ seen, seq: _s, ...v }) => v),
+        trolleyPermit: next.trolley ? signPermit(b.id) : null,
+        buildVersion: BUILD_VERSION,
+      });
     }
     if (p === '/api/catalog' && m === 'GET') {
       return json(res, 200, {
@@ -196,7 +244,8 @@ async function handle(req, res) {
         mallSections,
         onlinePayment: razorpayConfigured(),
         mode: supabaseEnabled ? 'supabase' : 'demo',
-        version: '5.0.0',
+        version: BUILD_VERSION,
+        apiVersion: API_VERSION,
       });
     }
     if (p === '/api/ads' && m === 'GET') {

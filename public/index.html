@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14'>🛒</text></svg>">
-  <title>HyperMart 3D v5.0 — Three-Floor Indian Shopping Mall & Multiplex</title>
+  <title>HyperMart 3D v6.0 — V4 Visuals & Three-Floor Indian Mall</title>
   <link rel="stylesheet" href="/style.css">
   <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/webgpu":"/vendor/three/build/three.webgpu.js","three/tsl":"/vendor/three/build/three.tsl.js","three/addons/":"/vendor/three/examples/jsm/","meshoptimizer":"/vendor/three/examples/jsm/libs/meshopt_decoder.module.js","@dimforge/rapier3d-compat":"/vendor/rapier/rapier.es.js"}}</script>
 </head>
@@ -12,7 +12,7 @@
 <div id="app">
   <header class="topbar">
     <div class="brand-wrap">
-      <div class="brand">HYPERMART <span>3D</span> <em>v5.0</em></div>
+      <div class="brand">HYPERMART <span>3D</span> <em>v6.0</em></div>
       <div id="floor-pill" class="floor-pill" title="Current Floor / Click for Mall Directory">Floor 1 • Hypermarket</div>
     </div>
 
@@ -45,6 +45,7 @@
         </div>
         <div class="hud-right">
           <div id="fps-pill" class="fps-pill">-- FPS</div>
+          <button id="cam-toggle" class="btn-chip" title="Toggle First/Third Person Camera [V]">1P/3P</button>
           <button id="map-toggle" class="btn-chip">Map</button>
           <button id="settings" class="btn-chip">Graphics</button>
           <button id="help" class="btn-chip">Help</button>
